@@ -555,6 +555,15 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 .upkey .row{display:flex;gap:8px}
 .upkey input{flex:1;min-width:0;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
 .upst .mbtn{margin-top:8px}
+/* videos */
+.vb{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:3px;padding:2px 7px 2px 5px;border-radius:999px;background:rgb(0 0 0 / .58);color:#fff;font-size:11.5px;font-weight:650;line-height:1.45;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.vb svg{width:12px;height:12px;fill:currentColor;flex:0 0 auto}
+.tile .vb{top:8px;right:8px;font-size:12px}
+.upgrid .vb{right:auto;left:5px;top:5px;padding:2px 4px}
+.upgrid video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.upgrid figure.bad{outline:2px solid var(--accent);outline-offset:-2px}
+.upgrid figure.bad video,.upgrid figure.bad img{opacity:.45}
+.lbx-stage video{max-width:100%;max-height:100%;background:#000;outline:none}
 </style>
 </head>
 <body>
@@ -643,7 +652,7 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
     <button class="lbx-btn danger" id="lbxDel" type="button" hidden>Slet</button>
     <button class="lbx-btn" id="lbxX" type="button" aria-label="Luk">Luk</button>
   </div>
-  <div class="lbx-stage" id="lbxStage"><img id="lbxImg" alt=""></div>
+  <div class="lbx-stage" id="lbxStage"><img id="lbxImg" alt=""><video id="lbxVid" controls playsinline preload="metadata" hidden></video></div>
   <button class="lbx-nav prev" id="lbxPrev" type="button" aria-label="Forrige billede">‹</button>
   <button class="lbx-nav next" id="lbxNext" type="button" aria-label="Næste billede">›</button>
   <div class="lbx-cap" id="lbxCap"></div>
@@ -652,9 +661,9 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 <div class="sheet-bg" id="up" hidden>
   <form class="sheet" id="upForm">
     <h2>Upload billeder</h2>
-    <p class="upf">Billederne gemmes i høj kvalitet på siden og kan ses af alle med linket. Byen vælges automatisk ud fra datoen på billedet.</p>
+    <p class="upf">Billeder og videoer gemmes i høj kvalitet på siden og kan ses af alle med linket. Byen vælges automatisk ud fra datoen. En video må højst fylde 75 MB, så hold klippene korte.</p>
     <div class="ghform upkey" id="upKey" hidden></div>
-    <label class="drop upf" id="upDrop"><input type="file" id="upFiles" accept="image/*" multiple><b>Vælg billeder</b><span id="upPick">fra telefonens fotoalbum</span></label>
+    <label class="drop upf" id="upDrop"><input type="file" id="upFiles" accept="image/*,video/*" multiple><b>Vælg billeder og videoer</b><span id="upPick">fra telefonens fotoalbum</span></label>
     <div class="upgrid upf" id="upGrid"></div>
     <label class="lf upf"><span>By</span><select id="upCity"></select></label>
     <label class="lf upf"><span>Tekst til billederne (valgfri)</span><input id="upCap" maxlength="160" placeholder="Fx Muren ved Mutianyu" autocomplete="off"></label>
@@ -810,7 +819,7 @@ function renderChips(){
   $("#chips").innerHTML = CITIES.map(c => { const h = HOTELS[c.key];
     const np = cityPhotos(c.key).length;
     return '<button class="stop ' + c.cc + '" data-city="' + c.key + '" aria-pressed="' + (c.key === selected) + '"><span class="sn">' + c.n + '</span><span class="snm">' + c.name + '</span><span class="sd">' + c.dates + '</span>' +
-      '<span class="sh">' + (np ? np + (np === 1 ? ' billede · ' : ' billeder · ') : '') + (h ? h.name : c.bo[0] + ' fra Hongkong') + '</span>' +
+      '<span class="sh">' + (np ? countTxt(cityPhotos(c.key)) + ' · ' : '') + (h ? h.name : c.bo[0] + ' fra Hongkong') + '</span>' +
       (isNewCity(c.key) ? '<span class="ny-tag">NYHED</span>' : '') + '</button>'; }).join("");
   $$(".stop").forEach(b => { const st = cityState(CITY[b.dataset.city]); b.classList.toggle("past", st === "past"); b.classList.toggle("cur", st === "cur"); });
 }
@@ -832,7 +841,7 @@ function factHTML(l, v, s, wide){ return '<div class="fact' + (wide ? ' wide' : 
 function stripHTML(){
   const ph = PHOTOS.slice().sort(byAdded).slice(0, 10);
   if (!ph.length) return "";
-  return '<div class="nphotos">' + ph.map(p => '<button data-photo="' + p.id + '" aria-label="Billede fra ' + esc(CITY[p.city].name) + '"><img src="' + esc(thumbURL(p)) + '" alt="" loading="lazy" decoding="async"></button>').join("") +
+  return '<div class="nphotos">' + ph.map(p => '<button data-photo="' + p.id + '" aria-label="Billede fra ' + esc(CITY[p.city].name) + '"><img src="' + esc(thumbURL(p)) + '" alt="" loading="lazy" decoding="async">' + vbadge(p) + '</button>').join("") +
     '<button class="more" data-page="billeder">Alle<br>billeder</button></div>';
 }
 function renderNow(){
@@ -857,7 +866,7 @@ function renderNow(){
       '<div class="h">' + d.place + '</div>' +
       '<ul class="acts-now">' + d.acts.map(a => '<li>' + a + '</li>').join("") + '</ul>' +
       '<div class="nb"><button class="mbtn pri" data-city="' + key + '">Se ' + c.name + '</button>' +
-      (np ? '<button class="mbtn" data-gal="' + key + '"><svg class="ico"><use href="#i-photo"/></svg>' + np + (np === 1 ? ' billede' : ' billeder') + ' fra ' + c.name + '</button>' : '') + '</div>';
+      (np ? '<button class="mbtn" data-gal="' + key + '"><svg class="ico"><use href="#i-photo"/></svg>' + countTxt(cityPhotos(key)) + ' fra ' + c.name + '</button>' : '') + '</div>';
     facts = factHTML("Klokken hos Mathias", '<span id="nowClock">' + clockIn(tz) + '</span>', ah == null ? c.name : ah === 0 ? "Samme tid som Danmark" : ah + (ah === 1 ? " time" : " timer") + (ah > 0 ? " foran Danmark" : " efter Danmark")) +
       factHTML("Sover", sleep, d.night === "Tog" || d.night === "–" ? "" : d.night) +
       factHTML("Næste rejsedag", nx ? nx.place : "Hjem til København", nx ? longDate(nx.date) + " · " + relDay(nx.date) : longDate(TRIP_END)) +
@@ -1732,6 +1741,18 @@ const isNewPhoto = p => !!p.a && Date.now() - Date.parse(p.a) < NEW_MS;
 const cityPhotos = key => PHOTOS.filter(p => p.city === key);
 const isNewCity = key => PHOTOS.some(p => p.city === key && isNewPhoto(p));
 const lastAdded = key => cityPhotos(key).reduce((m, p) => (p.a || "") > m ? p.a : m, "");
+/* videos: v:1, f is the .mp4 file as recorded, t a still frame, dur seconds, s bytes. GitHub Pages holds about 1 GB in all. */
+const VID_MAX = 75 * 1048576, SITE_MAX = 900 * 1048576;
+const isVid = p => !!(p && p.v);
+const fmtDur = s => { s = Math.round(s || 0); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const vbadge = p => p.v ? '<span class="vb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>' + (p.dur ? fmtDur(p.dur) : "") + '</span>' : "";
+function countTxt(list, vidOf){
+  vidOf = vidOf || isVid;
+  const v = list.filter(vidOf).length, b = list.length - v;
+  return [b ? b + (b === 1 ? " billede" : " billeder") : "", v ? v + (v === 1 ? " video" : " videoer") : ""].filter(Boolean).join(" og ");
+}
+const mbTxt = n => (n / 1048576).toFixed(n < 10 * 1048576 ? 1 : 0).replace(".", ",") + " MB";
+const siteBytes = () => PHOTOS.reduce((s, p) => s + (p.s || (p.v ? 40 * 1048576 : 1.2 * 1048576)), 0);
 function cleanPhotos(list){ return (list || []).filter(p => p && p.id && p.f && p.t && CITY[p.city]); }
 async function loadPhotos(){
   photosAt = Date.now();
@@ -1762,14 +1783,14 @@ function newBadge(){
 }
 function galOrder(){ return CITIES.filter(c => cityPhotos(c.key).length).sort((a, b) => lastAdded(b.key).localeCompare(lastAdded(a.key))); }
 function tileHTML(p, big){
-  return '<button class="tile' + (big ? ' big' : '') + '" data-photo="' + p.id + '" aria-label="' + esc(p.c || "Billede fra " + CITY[p.city].name) + '"><img src="' + esc(thumbURL(p)) + '" alt="" loading="lazy" decoding="async">' +
+  return '<button class="tile' + (big ? ' big' : '') + '" data-photo="' + p.id + '" aria-label="' + esc(p.c || (p.v ? "Video fra " : "Billede fra ") + CITY[p.city].name) + '"><img src="' + esc(thumbURL(p)) + '" alt="" loading="lazy" decoding="async">' + vbadge(p) +
     (isNewPhoto(p) && !cityPhotos(p.city).every(isNewPhoto) ? '<span class="newdot">NY</span>' : '') + (p.c ? '<span class="cap">' + esc(p.c) + '</span>' : '') + '</button>';
 }
 function renderGallery(){
   const body = $("#galBody"), fil = $("#galFilter"); if (!body) return;
   const order = galOrder();
-  if (galCity && !cityPhotos(galCity).length) galCity = null;
-  $("#galSub").textContent = PHOTOS.length ? PHOTOS.length + (PHOTOS.length === 1 ? " billede" : " billeder") + " fra " + order.length + (order.length === 1 ? " by" : " byer") + ". Tryk på et billede for at se det i fuld størrelse." : "Billeder fra turen, by for by.";
+  if (galCity && PHOTOS.length && !cityPhotos(galCity).length) galCity = null;  /* keep a deep link until photos.json has loaded */
+  $("#galSub").textContent = PHOTOS.length ? countTxt(PHOTOS) + " fra " + order.length + (order.length === 1 ? " by" : " byer") + ". Tryk på et billede for at se det i fuld størrelse" + (PHOTOS.some(isVid) ? " eller afspille videoen." : ".") : "Billeder fra turen, by for by.";
   fil.hidden = order.length < 2;
   fil.innerHTML = '<button class="mbtn" data-galf="" aria-pressed="' + !galCity + '">Alle <span class="n2">' + PHOTOS.length + '</span></button>' +
     order.map(c => '<button class="mbtn" data-galf="' + c.key + '" aria-pressed="' + (galCity === c.key) + '">' + c.name + ' <span class="n2">' + cityPhotos(c.key).length + '</span>' + (isNewCity(c.key) ? '<span class="ny-tag">NYHED</span>' : '') + '</button>').join("");
@@ -1780,7 +1801,7 @@ function renderGallery(){
   body.innerHTML = (galCity ? order.filter(c => c.key === galCity) : order).map(c => {
     const ps = cityPhotos(c.key).sort(byTaken);
     return '<section class="gsec ' + c.cc + '" id="g-' + c.key + '"><div class="gsec-h"><h2>' + c.name + (isNewCity(c.key) ? '<span class="ny-tag ny-inline">NYHED</span>' : '') + '</h2>' +
-      '<span class="gm">' + c.country + ' · ' + c.dates + ' · ' + ps.length + (ps.length === 1 ? ' billede' : ' billeder') + '</span>' +
+      '<span class="gm">' + c.country + ' · ' + c.dates + ' · ' + countTxt(ps) + '</span>' +
       '<button class="mbtn gl" data-city="' + c.key + '">Se på kortet</button></div>' +
       '<div class="grid">' + ps.map((p, i) => tileHTML(p, i === 0 && ps.length >= 5)).join("") + '</div></section>';
   }).join("");
@@ -1789,7 +1810,7 @@ function cityGalHTML(c){
   const ps = cityPhotos(c.key).sort(byAdded); if (!ps.length) return "";
   const show = ps.slice(0, 8), more = ps.length - show.length;
   return '<div class="lbl">Billeder' + (isNewCity(c.key) ? '<span class="ny-tag ny-inline">NYHED</span>' : '') + '<button class="lnk" data-gal="' + c.key + '">Se alle ' + ps.length + ' →</button></div>' +
-    '<div class="cgal">' + show.map((p, i) => '<button data-photo="' + p.id + '" aria-label="' + esc(p.c || "Billede") + '"><img src="' + esc(thumbURL(p)) + '" alt="" loading="lazy" decoding="async">' +
+    '<div class="cgal">' + show.map((p, i) => '<button data-photo="' + p.id + '" aria-label="' + esc(p.c || "Billede") + '"><img src="' + esc(thumbURL(p)) + '" alt="" loading="lazy" decoding="async">' + vbadge(p) +
       (i === show.length - 1 && more > 0 ? '<span class="more">+' + more + '</span>' : '') + '</button>').join("") + '</div>';
 }
 function openGallery(key){
@@ -1818,22 +1839,31 @@ function openLightbox(id){
 }
 function showLightbox(){
   const p = lbList[lbIdx]; if (!p) { closeLightbox(); return; }
-  const img = $("#lbxImg"), c = CITY[p.city];
-  img.classList.add("ld"); img.src = thumbURL(p); img.alt = p.c || "Billede fra " + c.name;
-  const full = new Image();
-  full.onload = () => { if (lbList[lbIdx] === p) { img.src = full.src; img.classList.remove("ld"); } };
-  full.src = fullURL(p);
-  [lbIdx - 1, lbIdx + 1].forEach(i => { const q = lbList[i]; if (q) { const pre = new Image(); pre.src = fullURL(q); } });
+  const img = $("#lbxImg"), vid = $("#lbxVid"), c = CITY[p.city];
+  if (p.v) {
+    img.hidden = true; img.removeAttribute("src");
+    if (vid.dataset.id !== p.id) { vid.pause(); vid.poster = thumbURL(p); vid.src = fullURL(p); vid.dataset.id = p.id; }
+    vid.hidden = false;
+  } else {
+    stopVid(); img.hidden = false;
+    img.classList.add("ld"); img.src = thumbURL(p); img.alt = p.c || "Billede fra " + c.name;
+    const full = new Image();
+    full.onload = () => { if (lbList[lbIdx] === p) { img.src = full.src; img.classList.remove("ld"); } };
+    full.src = fullURL(p);
+  }
+  /* preload neighbours: full photos, but only the still frame of a video */
+  [lbIdx - 1, lbIdx + 1].forEach(i => { const q = lbList[i]; if (q) { const pre = new Image(); pre.src = q.v ? thumbURL(q) : fullURL(q); } });
   $("#lbxMeta").innerHTML = '<b>' + esc(c.name) + '</b><span>' + esc(photoDate(p)) + '</span>';
   $("#lbxCap").innerHTML = esc(p.c || "") + (lbList.length > 1 ? '<span class="ix">' + (lbIdx + 1) + ' / ' + lbList.length + '</span>' : '');
-  $("#lbxDl").href = fullURL(p);
+  $("#lbxDl").href = fullURL(p); $("#lbxDl").textContent = p.v ? "Hent video" : "Fuld størrelse";
   const del = $("#lbxDel"); del.hidden = !canUpload(); del.disabled = false; del.textContent = "Slet"; delArm = false;
   $("#lbxPrev").hidden = $("#lbxNext").hidden = lbList.length < 2;
 }
+function stopVid(){ const v = $("#lbxVid"); if (!v || v.hidden) return; v.pause(); v.removeAttribute("src"); v.load(); v.dataset.id = ""; v.hidden = true; }
 function stepLightbox(n){ if (lbList.length < 2) return; lbIdx = (lbIdx + n + lbList.length) % lbList.length; showLightbox(); }
 function closeLightbox(fromPop){
   const box = $("#lbx"); if (box.hidden) return;
-  box.hidden = true; document.documentElement.style.overflow = ""; $("#lbxImg").src = "";
+  stopVid(); box.hidden = true; document.documentElement.style.overflow = ""; $("#lbxImg").removeAttribute("src");
   if (!fromPop && history.state && history.state.lbx) history.back();
 }
 function initLightbox(){
@@ -1842,7 +1872,12 @@ function initLightbox(){
   $("#lbxNext").addEventListener("click", () => stepLightbox(1));
   window.addEventListener("popstate", () => { if (!$("#lbx").hidden) closeLightbox(true); });
   const st = $("#lbxStage"); let sx = null, sy = 0, multi = false;
-  st.addEventListener("touchstart", e => { multi = e.touches.length > 1; if (!multi) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+  st.addEventListener("touchstart", e => {
+    multi = e.touches.length > 1; if (multi) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    /* leave the video's own control bar alone (scrubbing is a sideways swipe too) */
+    if (e.target.tagName === "VIDEO") { const r = e.target.getBoundingClientRect(); if (sy > r.bottom - 80) sx = null; }
+  }, { passive: true });
   st.addEventListener("touchend", e => {
     if (multi || sx == null || (window.visualViewport && window.visualViewport.scale > 1.05)) { sx = null; return; }
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
@@ -1855,7 +1890,7 @@ function initLightbox(){
     if (!delArm) { delArm = true; btn.textContent = "Tryk igen for at slette"; return; }
     btn.disabled = true; btn.textContent = "Sletter …";
     try {
-      const man = await ghCommit([{ path: p.f, sha: null }, { path: p.t, sha: null }], m => { m.photos = (m.photos || []).filter(x => x.id !== p.id); return m; }, "Slet billede fra " + CITY[p.city].name);
+      const man = await ghCommit([{ path: p.f, sha: null }, { path: p.t, sha: null }], m => { m.photos = (m.photos || []).filter(x => x.id !== p.id); return m; }, (p.v ? "Slet video fra " : "Slet billede fra ") + CITY[p.city].name);
       if (LOCALURL[p.id]) LOCALURL[p.id].gone = true;
       PHOTOS = cleanPhotos(man.photos);
       lbList.splice(lbIdx, 1);
@@ -1938,6 +1973,56 @@ async function exifDate(file){
   } catch(e) {}
   return null;
 }
+function localStamp(ms){
+  const f = tz => { const o = {}; new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle:"h23", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" }).formatToParts(new Date(ms)).forEach(x => { o[x.type] = x.value; });
+    return o.year + "-" + o.month + "-" + o.day + "T" + o.hour + ":" + o.minute; };
+  try {
+    let s = f("Asia/Shanghai");
+    const day = DAYS.find(x => x.date === s.slice(0, 10));
+    if (day) s = f(tzOf(day.c[day.c.length - 1]));
+    return s;
+  } catch(e) { return null; }
+}
+async function videoDate(file){
+  try {
+    const n = file.size; let o = 0;
+    for (let k = 0; k < 64 && o + 8 <= n; k++) {
+      const h = new DataView(await file.slice(o, o + 16).arrayBuffer());
+      let size = h.getUint32(0), hdr = 8;
+      const type = String.fromCharCode(h.getUint8(4), h.getUint8(5), h.getUint8(6), h.getUint8(7));
+      if (size === 1) { size = h.getUint32(8) * 4294967296 + h.getUint32(12); hdr = 16; } else if (size === 0) size = n - o;
+      if (size < hdr) break;
+      if (type === "moov") {
+        const v = new DataView(await file.slice(o + hdr, o + Math.min(size, 8388608)).arrayBuffer());
+        for (let p = 0; p + 20 <= v.byteLength;) {
+          const bs = v.getUint32(p), bt = String.fromCharCode(v.getUint8(p + 4), v.getUint8(p + 5), v.getUint8(p + 6), v.getUint8(p + 7));
+          if (bt === "mvhd") {
+            const secs = v.getUint8(p + 8) === 1 ? v.getUint32(p + 12) * 4294967296 + v.getUint32(p + 16) : v.getUint32(p + 12);
+            const ms = (secs - 2082844800) * 1000;
+            return secs && ms > Date.UTC(2026, 10, 1) && ms < Date.now() + 864e5 ? localStamp(ms) : null;
+          }
+          if (bs < 8) break; p += bs;
+        }
+        return null;
+      }
+      o += size;
+    }
+  } catch(e) {}
+  return null;
+}
+function videoFrame(url){
+  return new Promise(res => {
+    const v = document.createElement("video"); let done = false;
+    v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
+    const finish = cv => { if (done) return; done = true; clearTimeout(tm);
+      res({ cv, w: v.videoWidth, h: v.videoHeight, dur: isFinite(v.duration) ? v.duration : 0 }); v.removeAttribute("src"); v.load(); };
+    const tm = setTimeout(() => finish(null), 12000);
+    v.onloadedmetadata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 3); };
+    v.onseeked = () => { try { finish(v.videoWidth ? canvasOf(v, THUMB_PX) : null); } catch(e) { finish(null); } };
+    v.onerror = () => finish(null);
+    v.src = url;
+  });
+}
 function cityForDate(d){
   if (!d) return null;
   const day = DAYS.find(x => x.date === d.slice(0, 10)); if (!day) return null;
@@ -1945,10 +2030,14 @@ function cityForDate(d){
   return day.c.length > 1 && hour < 13 ? day.c[0] : day.c[day.c.length - 1];
 }
 const upCityOf = it => $("#upCity").value || it.city || hereKey() || defaultCity();
+const upOK = () => upItems.filter(it => !it.big);
 function renderUpGrid(){
-  $("#upGrid").innerHTML = upItems.map((it, i) => '<figure data-i="' + i + '" class="' + (it.done ? "ok" : "") + '"><img src="' + it.url + '" alt=""><figcaption>' + esc(CITY[upCityOf(it)].name) + (it.date ? " · " + (+it.date.slice(8, 10)) + "/" + (+it.date.slice(5, 7)) : "") + '</figcaption></figure>').join("");
-  $("#upGo").disabled = !upItems.length || upBusy;
-  $("#upGo").textContent = upItems.length ? "Upload " + upItems.length + (upItems.length === 1 ? " billede" : " billeder") : "Upload";
+  $("#upGrid").innerHTML = upItems.map((it, i) => '<figure data-i="' + i + '" class="' + (it.done ? "ok" : "") + (it.big ? " bad" : "") + '">' +
+    (it.vid ? '<video src="' + it.url + '#t=0.1" muted playsinline preload="metadata"></video><span class="vb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>' : '<img src="' + it.url + '" alt="">') +
+    '<figcaption>' + (it.big ? "For stor · " + mbTxt(it.file.size) : esc(CITY[upCityOf(it)].name) + (it.date ? " · " + (+it.date.slice(8, 10)) + "/" + (+it.date.slice(5, 7)) : "")) + '</figcaption></figure>').join("");
+  const ok = upOK();
+  $("#upGo").disabled = !ok.length || upBusy;
+  $("#upGo").textContent = ok.length ? "Upload " + countTxt(ok, it => it.vid) : "Upload";
   $("#upPick").textContent = upItems.length ? upItems.length + " valgt · tryk for at vælge andre" : "fra telefonens fotoalbum";
 }
 function upStatus(msg, err){ const el = $("#upSt"); el.hidden = !msg; el.textContent = msg || ""; el.classList.toggle("err", !!err); }
@@ -1985,11 +2074,14 @@ function initUpload(){
   $("#up").addEventListener("click", e => { if (e.target.id === "up") closeUpload(); });
   $("#upCity").addEventListener("change", renderUpGrid);
   $("#upFiles").addEventListener("change", async e => {
-    const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
+    const isV = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v)$/i.test(f.name);
+    const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type) || isV(f) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
     upItems.forEach(it => URL.revokeObjectURL(it.url));
-    upItems = files.map(f => ({ file: f, url: URL.createObjectURL(f), date: null, city: null }));
-    upStatus(""); renderUpGrid();
-    for (const it of upItems) { it.date = await exifDate(it.file); it.city = cityForDate(it.date); }
+    upItems = files.map(f => ({ file: f, vid: isV(f), big: isV(f) && f.size > VID_MAX, url: URL.createObjectURL(f), date: null, city: null }));
+    const nb = upItems.filter(it => it.big).length;
+    upStatus(nb ? (nb === 1 ? "1 video er" : nb + " videoer er") + " over " + mbTxt(VID_MAX) + " og bliver sprunget over. Optag et kortere klip, eller send videoen i chatten med Claude, så bliver den gjort mindre." : "", !!nb);
+    renderUpGrid();
+    for (const it of upItems) { it.date = it.vid ? await videoDate(it.file) : await exifDate(it.file); it.city = cityForDate(it.date); }
     renderUpGrid();
   });
   $("#upForm").addEventListener("submit", e => { e.preventDefault(); if ($("#upForm").classList.contains("needkey")) saveUpKey(); else doUpload(); });
@@ -2001,14 +2093,21 @@ function initUpload(){
 }
 function loadImg(src){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
 function canvasOf(src, max){
-  const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height, k = Math.min(1, max / Math.max(sw, sh));
+  const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height, k = Math.min(1, max / Math.max(sw, sh));
   const cv = document.createElement("canvas"); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
   const cx = cv.getContext("2d"); cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = "high"; cx.drawImage(src, 0, 0, cv.width, cv.height);
   return cv;
 }
 const toBlob = (cv, q) => new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error("encode")), "image/jpeg", q));
 const blobB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(b); });
+async function prepareVideo(it){
+  const fr = await videoFrame(it.url);
+  let thumb = fr.cv;
+  if (!thumb) { thumb = document.createElement("canvas"); thumb.width = 720; thumb.height = 405; const cx = thumb.getContext("2d"); cx.fillStyle = "#1d232c"; cx.fillRect(0, 0, 720, 405); }
+  return { fb: it.file, tb: await toBlob(thumb, THUMB_Q), w: fr.w || thumb.width, h: fr.h || thumb.height, dur: Math.round((fr.dur || 0) * 10) / 10 };
+}
 async function prepare(it){
+  if (it.vid) return prepareVideo(it);
   const im = await loadImg(it.url);
   const full = canvasOf(im, FULL_PX);
   /* thumbnails are made from the resized copy in steps, so they stay sharp */
@@ -2018,43 +2117,48 @@ async function prepare(it){
   return { fb, tb, w: full.width, h: full.height };
 }
 async function doUpload(){
-  if (upBusy || !upItems.length) return;
+  const items = upOK();
+  if (upBusy || !items.length) return;
+  const adding = items.reduce((s, it) => s + (it.entry ? 0 : it.vid ? it.file.size : 1.2 * 1048576), 0);
+  if (siteBytes() + adding > SITE_MAX) { upStatus("Der er ikke plads til så meget mere på siden (GitHub tillader ca. 1 GB i alt). Vælg færre eller kortere videoer.", true); return; }
   upBusy = true; $("#upGo").disabled = true; $("#upCancel").disabled = true; $("#upFiles").disabled = true;
   const bar = $("#upBar"), fill = bar.querySelector("i"); bar.hidden = false; fill.style.width = "0%";
   const cap = $("#upCap").value.trim(), added = new Date().toISOString(), entries = [], files = [], local = {};
   try {
-    for (let i = 0; i < upItems.length; i++) {
-      const it = upItems[i];
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i], what = (it.vid ? "video " : "billede ") + (i + 1) + " af " + items.length;
       if (it.entry) { entries.push(it.entry); files.push.apply(files, it.blobs); continue; }
-      upStatus("Gør billede " + (i + 1) + " af " + upItems.length + " klar …");
+      upStatus("Gør " + what + " klar …");
       const r = await prepare(it);
       const city = upCityOf(it), day = (it.date || todayStr()).slice(0, 10).replace(/-/g, "");
       const id = day + "-" + Math.random().toString(36).slice(2, 8);
       const base = "photos/" + city + "/" + id;
-      upStatus("Sender billede " + (i + 1) + " af " + upItems.length + " …");
+      upStatus("Sender " + what + (it.vid ? " (" + mbTxt(r.fb.size) + ", det kan tage lidt tid)" : "") + " …");
       const bf = await ghApi("/git/blobs", { method: "POST", body: { content: await blobB64(r.fb), encoding: "base64" } });
       const bt = await ghApi("/git/blobs", { method: "POST", body: { content: await blobB64(r.tb), encoding: "base64" } });
-      it.blobs = [{ path: base + ".jpg", sha: bf.sha }, { path: base + "-t.jpg", sha: bt.sha }];
-      it.entry = { id, city, f: base + ".jpg", t: base + "-t.jpg", w: r.w, h: r.h, d: it.date || null, a: added, c: cap || undefined };
+      const ext = it.vid ? ".mp4" : ".jpg";
+      it.blobs = [{ path: base + ext, sha: bf.sha }, { path: base + "-t.jpg", sha: bt.sha }];
+      it.entry = { id, city, f: base + ext, t: base + "-t.jpg", w: r.w, h: r.h, d: it.date || null, a: added, c: cap || undefined, s: r.fb.size + r.tb.size };
+      if (it.vid) { it.entry.v = 1; it.entry.dur = r.dur; }
       local[id] = { f: URL.createObjectURL(r.fb), t: URL.createObjectURL(r.tb) };
       entries.push(it.entry); files.push.apply(files, it.blobs);
-      it.done = true; renderUpGrid(); fill.style.width = (90 * (i + 1) / upItems.length) + "%";
+      it.done = true; renderUpGrid(); fill.style.width = (90 * (i + 1) / items.length) + "%";
     }
     upStatus("Gemmer på siden …");
     const names = Array.from(new Set(entries.map(x => CITY[x.city].name))).join(", ");
     const man = await ghCommit(files, m => { const have = new Set((m.photos || []).map(x => x.id)); m.photos = (m.photos || []).concat(entries.filter(x => !have.has(x.id))); return m; },
-      entries.length + (entries.length === 1 ? " billede" : " billeder") + " fra " + names);
+      countTxt(entries) + " fra " + names);
     Object.assign(LOCALURL, local);
     PHOTOS = cleanPhotos(man.photos);
     fill.style.width = "100%";
-    upStatus(entries.length + (entries.length === 1 ? " billede er lagt op" : " billeder er lagt op") + ". Familien kan se dem om et minuts tid.");
+    upStatus(countTxt(entries) + " er lagt op. Familien kan se " + (entries.length === 1 ? "det" : "dem") + " om et minuts tid.");
     photosChanged();
     const first = entries[0].city;
     upItems = []; upBusy = false;
     setTimeout(() => { if (upBusy) return; $("#up").hidden = true; openGallery(first); }, 1400);
   } catch(e) {
     const bad = e && (e.status === 401 || e.status === 403 || e.status === 404);
-    upStatus(ghErrText(e) + (bad ? ". Tjek at nøglen har adgang til " + GH.repo + " med Contents: Read and write." : ". Prøv igen, så sendes kun de manglende billeder."), true);
+    upStatus(ghErrText(e) + (bad ? ". Tjek at nøglen har adgang til " + GH.repo + " med Contents: Read and write." : ". Prøv igen, så sendes kun det, der mangler."), true);
     if (bad) $("#upSt").insertAdjacentHTML("beforeend", ' <button class="mbtn" type="button" id="upNewKey">Indsæt ny nøgle</button>');
   } finally {
     upBusy = false; $("#upCancel").disabled = false; $("#upFiles").disabled = false; renderUpGrid();
