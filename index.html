@@ -570,6 +570,8 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 .uphint{font-size:13px;line-height:1.45;color:var(--muted);margin:10px 2px 0}
 .upgrid figure:not(.ok){cursor:pointer}
 .upgrid figure.dupe img,.upgrid figure.dupe video{opacity:.4}
+.newver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--tabbar,0px) + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--ink);color:var(--surface);box-shadow:var(--sh-2,0 8px 24px rgb(0 0 0 / .25));font-size:14px;font-weight:550;white-space:nowrap}
+.newver[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -683,6 +685,8 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
     <div class="lockbtns"><button class="btn pri upf" type="submit" id="upGo" disabled>Upload</button><button class="btn" type="button" id="upCancel">Luk</button></div>
   </form>
 </div>
+
+<div class="newver" id="newver" role="status" hidden><span>Siden er blevet opdateret.</span><button class="mbtn pri" type="button" id="newverGo">Genindlæs</button></div>
 
 <div class="lock" id="lock" hidden>
   <form class="lockbox" id="lockForm">
@@ -2261,6 +2265,28 @@ async function doUpload(){
   }
 }
 
+/* ---- new version of the page: GitHub Pages and browsers keep the old file for a while ---- */
+const BUILD = "20261224171347";
+let verAt = 0;
+async function checkVersion(returning){
+  if (BUILD === "dev" || Date.now() - verAt < 30000) return;
+  verAt = Date.now();
+  try {
+    const r = await fetch("version.json?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
+    const v = (await r.json()).build;
+    if (!v || v <= BUILD) return;
+    const busy = upBusy || !$("#up").hidden || !$("#lbx").hidden || !$("#lock").hidden || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    if (returning && !busy) { location.reload(); return; }
+    $("#newver").hidden = false;
+  } catch(e) {}
+}
+function initVersion(){
+  $("#newverGo").addEventListener("click", () => location.reload());
+  setTimeout(() => checkVersion(false), 4000);
+  setInterval(() => { if (!document.hidden) checkVersion(false); }, 5 * 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkVersion(true); });
+}
+
 /* ---- light/dark toggle ---- */
 function initTheme(){
   $("#themeBtn").addEventListener("click", () => {
@@ -2287,7 +2313,7 @@ function initSpy(){
 
 renderChips(); renderNow();
 route(); initMap(); if (selected && mapApi) mapApi.highlight(selected);
-header(); sync(); initVault(); initTheme(); initLightbox(); initUpload(); updUploadUI(); loadPhotos();
+header(); sync(); initVault(); initTheme(); initLightbox(); initUpload(); updUploadUI(); loadPhotos(); initVersion();
 /* the date labels are computed at render time: redo them when the date changes while the page stays open */
 let lastDay = todayStr();
 const dayCheck = () => { tickClock(); const d = todayStr(); if (d !== lastDay) { lastDay = d; renderChips(); renderNow(); header(); sync(); if (mapApi) mapApi.refresh(); } };
