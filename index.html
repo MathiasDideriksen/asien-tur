@@ -887,7 +887,7 @@ function renderNow(){
     facts = factHTML("Billeder", String(PHOTOS.length), "fra hele turen");
   }
   el.className = "now" + (key ? " " + CITY[key].cc : "");
-  el.innerHTML = '<div class="now-in"><div>' + left + '</div><div class="facts">' + facts + '</div>' + stripHTML() + '</div>';
+  el.innerHTML = '<div class="now-in"><div>' + left + '</div><div class="facts">' + facts + '</div></div>';
 }
 function tickClock(){ const el = $("#nowClock"), k = hereKey(); if (el && k) el.textContent = clockIn(tzOf(k)); }
 function renderPanel(key){
@@ -1744,7 +1744,7 @@ const NEW_MS = 72 * 3600 * 1000;
 const SEENKEY = "asien-rundtur-photos-seen";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[ch]));
 const byAdded = (a, b) => (b.a || "").localeCompare(a.a || "") || (b.d || "").localeCompare(a.d || "");
-const byTaken = (a, b) => (a.d || a.a || "").localeCompare(b.d || b.a || "");
+const byTaken = (a, b) => (a.d || a.a || "").localeCompare(b.d || b.a || "") || (a.a || "").localeCompare(b.a || "") || a.id.localeCompare(b.id);
 const thumbURL = p => (LOCALURL[p.id] && LOCALURL[p.id].t) || p.t;
 const fullURL = p => (LOCALURL[p.id] && LOCALURL[p.id].f) || p.f;
 const isNewPhoto = p => !!p.a && Date.now() - Date.parse(p.a) < NEW_MS;
@@ -1791,7 +1791,8 @@ function newBadge(){
   const s = seenAt(), n = curPage === "billeder" ? 0 : PHOTOS.filter(p => isNewPhoto(p) && p.a > s).length;
   $$("[data-newcnt]").forEach(el => { el.hidden = !n; el.textContent = n > 99 ? "99+" : n; });
 }
-function galOrder(){ return CITIES.filter(c => cityPhotos(c.key).length).sort((a, b) => lastAdded(b.key).localeCompare(lastAdded(a.key))); }
+/* cities in the order of the trip, and photos within a city by the time they were taken */
+function galOrder(){ return CITIES.filter(c => cityPhotos(c.key).length); }
 function tileHTML(p, big){
   return '<button class="tile' + (big ? ' big' : '') + '" data-photo="' + p.id + '" aria-label="' + esc(p.c || (p.v ? "Video fra " : "Billede fra ") + CITY[p.city].name) + '"><img src="' + esc(thumbURL(p)) + '" alt="" loading="lazy" decoding="async">' + vbadge(p) +
     (isNewPhoto(p) && !cityPhotos(p.city).every(isNewPhoto) ? '<span class="newdot">NY</span>' : '') + (p.c ? '<span class="cap">' + esc(p.c) + '</span>' : '') + '</button>';
@@ -1817,7 +1818,7 @@ function renderGallery(){
   }).join("");
 }
 function cityGalHTML(c){
-  const ps = cityPhotos(c.key).sort(byAdded); if (!ps.length) return "";
+  const ps = cityPhotos(c.key).sort(byTaken); if (!ps.length) return "";
   const show = ps.slice(0, 8), more = ps.length - show.length;
   return '<div class="lbl">Billeder' + (isNewCity(c.key) ? '<span class="ny-tag ny-inline">NYHED</span>' : '') + '<button class="lnk" data-gal="' + c.key + '">Se alle ' + ps.length + ' →</button></div>' +
     '<div class="cgal">' + show.map((p, i) => '<button data-photo="' + p.id + '" aria-label="' + esc(p.c || "Billede") + '"><img src="' + esc(thumbURL(p)) + '" alt="" loading="lazy" decoding="async">' + vbadge(p) +
