@@ -1912,7 +1912,9 @@ function ghErrText(e){
   if (e && (e.status === 401 || e.status === 403)) return "GitHub-nøglen virker ikke";
   if (e && e.status === 404) return "Nøglen har ikke adgang til siden";
   if (e && e.message === "conflict") return "Prøv igen om lidt";
-  return "Kunne ikke nå GitHub";
+  if (e && e.prep) return "Telefonen kunne ikke gøre " + e.prep + " klar";
+  if (e && e.status) return "GitHub svarede med fejl " + e.status;
+  return "Kunne ikke nå GitHub. Tjek forbindelsen (i Kina kan en VPN hjælpe)";
 }
 async function ghApi(path, opt){
   opt = opt || {};
@@ -2104,7 +2106,9 @@ async function prepareVideo(it){
   const fr = await videoFrame(it.url);
   let thumb = fr.cv;
   if (!thumb) { thumb = document.createElement("canvas"); thumb.width = 720; thumb.height = 405; const cx = thumb.getContext("2d"); cx.fillStyle = "#1d232c"; cx.fillRect(0, 0, 720, 405); }
-  return { fb: it.file, tb: await toBlob(thumb, THUMB_Q), w: fr.w || thumb.width, h: fr.h || thumb.height, dur: Math.round((fr.dur || 0) * 10) / 10 };
+  const tb = await toBlob(thumb, THUMB_Q), w = fr.w || thumb.width, h = fr.h || thumb.height;
+  thumb.width = thumb.height = 0;
+  return { fb: it.file, tb, w, h, dur: Math.round((fr.dur || 0) * 10) / 10 };
 }
 async function prepare(it){
   if (it.vid) return prepareVideo(it);
@@ -2114,7 +2118,10 @@ async function prepare(it){
   let t = full; while (Math.max(t.width, t.height) > THUMB_PX * 2) t = canvasOf(t, Math.max(t.width, t.height) / 2);
   const thumb = canvasOf(t, THUMB_PX);
   const fb = await toBlob(full, FULL_Q), tb = await toBlob(thumb, THUMB_Q);
-  return { fb, tb, w: full.width, h: full.height };
+  const out = { fb, tb, w: full.width, h: full.height };
+  /* free canvas memory at once: iPhones stop drawing when the total gets too big */
+  [full, t, thumb].forEach(cv => { cv.width = cv.height = 0; });
+  return out;
 }
 async function doUpload(){
   const items = upOK();
@@ -2129,12 +2136,14 @@ async function doUpload(){
       const it = items[i], what = (it.vid ? "video " : "billede ") + (i + 1) + " af " + items.length;
       if (it.entry) { entries.push(it.entry); files.push.apply(files, it.blobs); continue; }
       upStatus("Gør " + what + " klar …");
-      const r = await prepare(it);
+      let r;
+      try { r = await prepare(it); } catch(err) { err.prep = what; err.step = "klargøring"; throw err; }
       const city = upCityOf(it), day = (it.date || todayStr()).slice(0, 10).replace(/-/g, "");
       const id = day + "-" + Math.random().toString(36).slice(2, 8);
       const base = "photos/" + city + "/" + id;
       upStatus("Sender " + what + (it.vid ? " (" + mbTxt(r.fb.size) + ", det kan tage lidt tid)" : "") + " …");
-      const bf = await ghApi("/git/blobs", { method: "POST", body: { content: await blobB64(r.fb), encoding: "base64" } });
+      let bf;
+      try { bf = await ghApi("/git/blobs", { method: "POST", body: { content: await blobB64(r.fb), encoding: "base64" } }); } catch(err) { err.step = "sender " + what; throw err; }
       const bt = await ghApi("/git/blobs", { method: "POST", body: { content: await blobB64(r.tb), encoding: "base64" } });
       const ext = it.vid ? ".mp4" : ".jpg";
       it.blobs = [{ path: base + ext, sha: bf.sha }, { path: base + "-t.jpg", sha: bt.sha }];
@@ -2158,7 +2167,8 @@ async function doUpload(){
     setTimeout(() => { if (upBusy) return; $("#up").hidden = true; openGallery(first); }, 1400);
   } catch(e) {
     const bad = e && (e.status === 401 || e.status === 403 || e.status === 404);
-    upStatus(ghErrText(e) + (bad ? ". Tjek at nøglen har adgang til " + GH.repo + " med Contents: Read and write." : ". Prøv igen, så sendes kun det, der mangler."), true);
+    const det = e ? " [" + (e.status ? "HTTP " + e.status : (e.name || "Fejl") + ": " + (e.message || "")) + (e.step ? " · " + e.step : "") + "]" : "";
+    upStatus(ghErrText(e) + det + (bad ? ". Tjek at nøglen har adgang til " + GH.repo + " med Contents: Read and write." : ". Prøv igen, så sendes kun det, der mangler."), true);
     if (bad) $("#upSt").insertAdjacentHTML("beforeend", ' <button class="mbtn" type="button" id="upNewKey">Indsæt ny nøgle</button>');
   } finally {
     upBusy = false; $("#upCancel").disabled = false; $("#upFiles").disabled = false; renderUpGrid();
