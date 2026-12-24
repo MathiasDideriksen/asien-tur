@@ -599,7 +599,7 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
           </div>
           <div class="pop" id="pop" role="dialog" hidden></div>
         </div>
-        <div class="mlegend" aria-hidden="true"><span><svg width="26" height="10"><path d="M2 5H24" class="lg-done"/></svg>Rejst</span><span><svg width="26" height="10"><path d="M2 5H24" class="lg-rail"/></svg>Tog og bus</span><span><svg width="26" height="10"><path d="M2 8Q13 0 24 8" class="lg-fly"/></svg>Fly</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" class="lg-here"/></svg>Her er vi nu</span></div>
+        <div class="mlegend" aria-hidden="true"><span><svg width="26" height="10"><path d="M2 5H24" class="lg-done"/></svg>Rejst</span><span><svg width="26" height="10"><path d="M2 5H24" class="lg-rail"/></svg>Tog og bus</span><span><svg width="26" height="10"><path d="M2 8Q13 0 24 8" class="lg-fly"/></svg>Fly</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="5" class="lg-here"/></svg>Her er Mathias nu</span></div>
         <p class="hint" id="hint">Tryk på en by for at se program, billeder og overnatning. Træk for at flytte, knib eller Ctrl + scroll for at zoome.</p>
         <div class="stops" id="chips"></div>
         <div class="prog"><span id="tripTxt">0/0 oplevet</span><div class="bar"><i id="tripBar"></i></div></div>
@@ -850,7 +850,7 @@ function renderNow(){
       '<ul class="acts-now">' + d.acts.map(a => '<li>' + a + '</li>').join("") + '</ul>' +
       '<div class="nb"><button class="mbtn pri" data-city="' + key + '">Se ' + c.name + '</button>' +
       (np ? '<button class="mbtn" data-gal="' + key + '"><svg class="ico"><use href="#i-photo"/></svg>' + np + (np === 1 ? ' billede' : ' billeder') + ' fra ' + c.name + '</button>' : '') + '</div>';
-    facts = factHTML("Klokken hos os", '<span id="nowClock">' + clockIn(tz) + '</span>', ah == null ? c.name : ah === 0 ? "Samme tid som Danmark" : ah + (ah === 1 ? " time" : " timer") + (ah > 0 ? " foran Danmark" : " efter Danmark")) +
+    facts = factHTML("Klokken hos Mathias", '<span id="nowClock">' + clockIn(tz) + '</span>', ah == null ? c.name : ah === 0 ? "Samme tid som Danmark" : ah + (ah === 1 ? " time" : " timer") + (ah > 0 ? " foran Danmark" : " efter Danmark")) +
       factHTML("Sover", sleep, d.night === "Tog" || d.night === "–" ? "" : d.night) +
       factHTML("Næste rejsedag", nx ? nx.place : "Hjem til København", nx ? longDate(nx.date) + " · " + relDay(nx.date) : longDate(TRIP_END)) +
       (WEATHER[key] ? factHTML("Typisk vejr", deg(WEATHER[key][0]) + " / " + deg(WEATHER[key][1]), WEATHER[key][3]) : factHTML("By", seen + " af " + CITIES.length)) +
