@@ -1663,7 +1663,8 @@ function applyPrivate(p){
   renderTodo(); renderBudget(); initPrivateUI(); applyHide(hideOn); initSpy();
   if (selected) renderPanel(selected);
   if (mapApi && mapApi.popKey()) mapApi.openPop(mapApi.popKey());
-  sync(); budgetTotals(); initDb(); ghInit();
+  sync(); budgetTotals(); initDb(); ghInit(); updUploadUI();
+  if (curPage === "billeder") renderGallery();
 }
 async function useKey(key, remember){
   const p = await openVault(key);
@@ -1857,7 +1858,8 @@ function initLightbox(){
 }
 
 /* ---- GitHub: write photos and photos.json in one commit (Git Data API, same token as the data sync) ---- */
-const canUpload = () => !!(GH && ghToken());
+/* uploading needs both the GitHub key on this device and the private part unlocked with the password */
+const canUpload = () => !!(GH && ghToken() && unlocked);
 function updUploadUI(){
   const ok = canUpload();
   $$("[data-upload]").forEach(b => { b.hidden = !ok || (b.id === "fab" && curPage !== "kort" && curPage !== "billeder"); });
