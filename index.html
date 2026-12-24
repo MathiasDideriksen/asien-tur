@@ -564,6 +564,11 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 .upgrid figure.bad{outline:2px solid var(--accent);outline-offset:-2px}
 .upgrid figure.bad video,.upgrid figure.bad img{opacity:.45}
 .lbx-stage video{max-width:100%;max-height:100%;background:#000;outline:none}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.drops .drop{margin-top:0;padding:18px 10px;flex-direction:row;gap:8px}
+.drops .drop .ico{width:22px;height:22px;color:var(--accent)}
+.uphint{font-size:13px;line-height:1.45;color:var(--muted);margin:10px 2px 0}
+.upgrid figure:not(.ok){cursor:pointer}
 </style>
 </head>
 <body>
@@ -661,9 +666,14 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 <div class="sheet-bg" id="up" hidden>
   <form class="sheet" id="upForm">
     <h2>Upload billeder</h2>
-    <p class="upf">Billeder og videoer gemmes i høj kvalitet på siden og kan ses af alle med linket. Byen vælges automatisk ud fra datoen. En video må højst fylde 75 MB, så hold klippene korte.</p>
+    <p class="upf">Billeder og videoer gemmes i høj kvalitet på siden og kan ses af alle med linket. Byen vælges automatisk ud fra datoen. En video må højst fylde 75 MB.</p>
     <div class="ghform upkey" id="upKey" hidden></div>
-    <label class="drop upf" id="upDrop"><input type="file" id="upFiles" accept="image/*,video/*" multiple><b>Vælg billeder og videoer</b><span id="upPick">fra telefonens fotoalbum</span></label>
+    <div class="drops upf">
+      <label class="drop" id="upDrop"><input type="file" id="upFiles" accept="image/*" multiple><svg class="ico"><use href="#i-photo"/></svg><b>Billeder</b></label>
+      <label class="drop"><input type="file" id="upVids" accept="video/*" multiple><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3z"/></svg><b>Videoer</b></label>
+    </div>
+    <p class="uphint upf">Tryk ✓ én gang og vent: telefonen gør filerne klar, før de dukker op her. Videoer kan tage et halvt minut. Sker der intet, så træk vælgeren helt ned.</p>
+    <p class="uphint upf" id="upPick" hidden></p>
     <div class="upgrid upf" id="upGrid"></div>
     <label class="lf upf"><span>By</span><select id="upCity"></select></label>
     <label class="lf upf"><span>Tekst til billederne (valgfri)</span><input id="upCap" maxlength="160" placeholder="Fx Muren ved Mutianyu" autocomplete="off"></label>
@@ -1949,26 +1959,67 @@ async function ghCommit(files, mutate, message){
 /* ---- upload sheet: resize in the browser, keep high quality ---- */
 const FULL_PX = 2560, FULL_Q = 0.86, THUMB_PX = 720, THUMB_Q = 0.8;
 let upItems = [], upBusy = false;
+function tiffDate(v, t){
+  const le = v.getUint16(t) === 0x4949;
+  const u16 = x => v.getUint16(x, le), u32 = x => v.getUint32(x, le);
+  const ifd = (at, want) => { const n = u16(at); for (let i = 0; i < n; i++) { const e = at + 2 + i * 12; if (u16(e) === want) return e; } return null; };
+  const str = e => { const cnt = u32(e + 4), off = cnt > 4 ? t + u32(e + 8) : e + 8; let s = ""; for (let i = 0; i < cnt - 1; i++) s += String.fromCharCode(v.getUint8(off + i)); return s; };
+  const ifd0 = t + u32(t + 4);
+  let raw = null;
+  const ex = ifd(ifd0, 0x8769);
+  if (ex != null) { const e = ifd(t + u32(ex + 8), 0x9003); if (e != null) raw = str(e); }
+  if (!raw) { const e = ifd(ifd0, 0x0132); if (e != null) raw = str(e); }
+  const m = raw && raw.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);
+  return m ? m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] : null;
+}
+/* HEIC (iPhone photos as they are): the Exif block is an item in the 'meta' box, found through iinf and iloc */
+async function heicDate(file){
+  const v = new DataView(await file.slice(0, 1048576).arrayBuffer()), L = v.byteLength;
+  const cc = p => String.fromCharCode(v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3));
+  let o = 0, meta = -1, metaEnd = 0;
+  while (o + 8 <= L) { const s = v.getUint32(o); if (cc(o + 4) === "meta") { meta = o; metaEnd = Math.min(L, o + s); break; } if (s < 8) return null; o += s; }
+  if (meta < 0) return null;
+  let iinf = -1, iloc = -1;
+  for (let p = meta + 12; p + 8 <= metaEnd;) { const s = v.getUint32(p), t = cc(p + 4); if (t === "iinf") iinf = p; else if (t === "iloc") iloc = p; if (s < 8) break; p += s; }
+  if (iinf < 0 || iloc < 0) return null;
+  let q = iinf + 8; const iv = v.getUint8(q); q += 4;
+  const n = iv === 0 ? v.getUint16(q) : v.getUint32(q); q += iv === 0 ? 2 : 4;
+  let exifId = null;
+  for (let i = 0; i < n && q + 16 <= L; i++) {
+    const s = v.getUint32(q), ver = v.getUint8(q + 8);
+    if (ver >= 2) { const w = ver === 2 ? 2 : 4, id = w === 2 ? v.getUint16(q + 12) : v.getUint32(q + 12); if (cc(q + 12 + w + 2) === "Exif") { exifId = id; break; } }
+    if (s < 8) break; q += s;
+  }
+  if (exifId == null) return null;
+  q = iloc + 8; const lv = v.getUint8(q); q += 4;
+  const b1 = v.getUint8(q), b2 = v.getUint8(q + 1); q += 2;
+  const offS = b1 >> 4, lenS = b1 & 15, baseS = b2 >> 4, idxS = lv > 0 ? b2 & 15 : 0;
+  const rd = (at, sz) => sz === 2 ? v.getUint16(at) : sz === 4 ? v.getUint32(at) : sz === 8 ? v.getUint32(at) * 4294967296 + v.getUint32(at + 4) : 0;
+  const cnt = lv < 2 ? v.getUint16(q) : v.getUint32(q); q += lv < 2 ? 2 : 4;
+  for (let i = 0; i < cnt && q < L; i++) {
+    const id = lv < 2 ? v.getUint16(q) : v.getUint32(q); q += lv < 2 ? 2 : 4;
+    if (lv > 0) q += 2;
+    q += 2;
+    const base = rd(q, baseS); q += baseS;
+    const ec = v.getUint16(q); q += 2;
+    let first = null;
+    for (let k = 0; k < ec; k++) { q += idxS; const off = rd(q, offS); q += offS; const len = rd(q, lenS); q += lenS; if (!first) first = { off: base + off, len }; }
+    if (id === exifId && first) {
+      const ex = new DataView(await file.slice(first.off, first.off + Math.min(first.len || 262144, 262144)).arrayBuffer());
+      return tiffDate(ex, 4 + ex.getUint32(0));
+    }
+  }
+  return null;
+}
 async function exifDate(file){
   try {
     const v = new DataView(await file.slice(0, 196608).arrayBuffer());
+    if (v.byteLength > 12 && v.getUint32(4) === 0x66747970) return await heicDate(file);   /* 'ftyp' */
     if (v.getUint16(0) !== 0xFFD8) return null;
     let o = 2;
     while (o + 4 < v.byteLength) {
       const mk = v.getUint16(o), len = v.getUint16(o + 2);
-      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
-        const t = o + 10, le = v.getUint16(t) === 0x4949;
-        const u16 = x => v.getUint16(x, le), u32 = x => v.getUint32(x, le);
-        const ifd = (at, want) => { const n = u16(at); for (let i = 0; i < n; i++) { const e = at + 2 + i * 12; if (u16(e) === want) return e; } return null; };
-        const str = e => { const cnt = u32(e + 4), off = cnt > 4 ? t + u32(e + 8) : e + 8; let s = ""; for (let i = 0; i < cnt - 1; i++) s += String.fromCharCode(v.getUint8(off + i)); return s; };
-        const ifd0 = t + u32(t + 4);
-        let raw = null;
-        const ex = ifd(ifd0, 0x8769);
-        if (ex != null) { const e = ifd(t + u32(ex + 8), 0x9003); if (e != null) raw = str(e); }
-        if (!raw) { const e = ifd(ifd0, 0x0132); if (e != null) raw = str(e); }
-        const m = raw && raw.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);
-        return m ? m[1] + "-" + m[2] + "-" + m[3] + "T" + m[4] + ":" + m[5] : null;
-      }
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) return tiffDate(v, o + 10);
       if ((mk & 0xFF00) !== 0xFF00) break;
       o += 2 + len;
     }
@@ -2040,7 +2091,8 @@ function renderUpGrid(){
   const ok = upOK();
   $("#upGo").disabled = !ok.length || upBusy;
   $("#upGo").textContent = ok.length ? "Upload " + countTxt(ok, it => it.vid) : "Upload";
-  $("#upPick").textContent = upItems.length ? upItems.length + " valgt · tryk for at vælge andre" : "fra telefonens fotoalbum";
+  const pk = $("#upPick"); pk.hidden = !upItems.length || upBusy;
+  pk.textContent = upItems.length + " valgt. Tryk på et for at fjerne det, eller vælg flere.";
 }
 function upStatus(msg, err){ const el = $("#upSt"); el.hidden = !msg; el.textContent = msg || ""; el.classList.toggle("err", !!err); }
 function upKeyHTML(){
@@ -2061,7 +2113,7 @@ function openUpload(){
   if (need) { $("#upKey").innerHTML = upKeyHTML(); upStatus(""); $("#up").hidden = false; setTimeout(() => { $("#upTok").focus(); }, 30); return; }
   const sel = $("#upCity"), hk = hereKey();
   sel.innerHTML = '<option value="">Automatisk efter dato på billedet</option>' + CITIES.map(c => '<option value="' + c.key + '">' + c.n + '. ' + c.name + (c.key === hk ? ' (i dag)' : '') + '</option>').join("");
-  if (!upBusy) { upItems.forEach(it => URL.revokeObjectURL(it.url)); upItems = []; $("#upFiles").value = ""; $("#upCap").value = ""; upStatus(""); $("#upBar").hidden = true; }
+  if (!upBusy) { upItems.forEach(it => URL.revokeObjectURL(it.url)); upItems = []; pickSeen = new Set(); $("#upFiles").value = ""; $("#upVids").value = ""; $("#upCap").value = ""; upStatus(""); $("#upBar").hidden = true; }
   renderUpGrid();
   $("#up").hidden = false;
 }
@@ -2070,20 +2122,38 @@ function saveUpKey(){
   try { localStorage.setItem(GHKEY, v); } catch(err) {}
   renderGhBox(); ghInit(true); updUploadUI(); openUpload();
 }
+const isVfile = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v)$/i.test(f.name);
+let pickSeen = new Set();
+async function takeFiles(inp){
+  const list = Array.from(inp.files || []);
+  if (!list.length || upBusy) return;
+  inp.value = "";
+  const fresh = list.filter(f => /^image\//.test(f.type) || isVfile(f) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name))
+    .filter(f => { const k = f.name + "|" + f.size + "|" + f.lastModified; if (pickSeen.has(k)) return false; pickSeen.add(k); return true; });
+  if (!fresh.length) return;
+  const items = fresh.map(f => ({ file: f, vid: isVfile(f), big: isVfile(f) && f.size > VID_MAX, url: URL.createObjectURL(f), date: null, city: null }));
+  upItems = upItems.concat(items);
+  const nb = upItems.filter(it => it.big).length;
+  upStatus(nb ? (nb === 1 ? "1 video er" : nb + " videoer er") + " over " + mbTxt(VID_MAX) + " og bliver sprunget over (tryk på den for at fjerne den). Optag et kortere klip, eller send videoen i chatten med Claude, så bliver den gjort mindre." : "", !!nb);
+  renderUpGrid();
+  for (const it of items) { it.date = it.vid ? await videoDate(it.file) : await exifDate(it.file); it.city = cityForDate(it.date); }
+  renderUpGrid();
+}
 function closeUpload(){ if (upBusy) return; $("#up").hidden = true; }
 function initUpload(){
   $("#upCancel").addEventListener("click", closeUpload);
   $("#up").addEventListener("click", e => { if (e.target.id === "up") closeUpload(); });
   $("#upCity").addEventListener("change", renderUpGrid);
-  $("#upFiles").addEventListener("change", async e => {
-    const isV = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v)$/i.test(f.name);
-    const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type) || isV(f) || /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name));
-    upItems.forEach(it => URL.revokeObjectURL(it.url));
-    upItems = files.map(f => ({ file: f, vid: isV(f), big: isV(f) && f.size > VID_MAX, url: URL.createObjectURL(f), date: null, city: null }));
-    const nb = upItems.filter(it => it.big).length;
-    upStatus(nb ? (nb === 1 ? "1 video er" : nb + " videoer er") + " over " + mbTxt(VID_MAX) + " og bliver sprunget over. Optag et kortere klip, eller send videoen i chatten med Claude, så bliver den gjort mindre." : "", !!nb);
-    renderUpGrid();
-    for (const it of upItems) { it.date = it.vid ? await videoDate(it.file) : await exifDate(it.file); it.city = cityForDate(it.date); }
+  ["#upFiles", "#upVids"].forEach(sel => { const inp = $(sel); ["change", "input"].forEach(ev => inp.addEventListener(ev, () => takeFiles(inp))); });
+  /* iPhones sometimes hand back the picked files without an event: look again when the page gets focus back */
+  const recheck = () => setTimeout(() => { if (!$("#up").hidden) ["#upFiles", "#upVids"].forEach(sel => takeFiles($(sel))); }, 400);
+  window.addEventListener("focus", recheck);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) recheck(); });
+  $("#upGrid").addEventListener("click", e => {
+    const f = e.target.closest("figure[data-i]"); if (!f || upBusy) return;
+    const it = upItems[+f.dataset.i]; if (!it || it.done) return;
+    URL.revokeObjectURL(it.url); upItems.splice(+f.dataset.i, 1);
+    if (!upItems.some(x => x.big)) upStatus("");
     renderUpGrid();
   });
   $("#upForm").addEventListener("submit", e => { e.preventDefault(); if ($("#upForm").classList.contains("needkey")) saveUpKey(); else doUpload(); });
@@ -2093,7 +2163,7 @@ function initUpload(){
   });
   $("#up").addEventListener("keydown", e => { if (e.target.id === "upTok" && e.key === "Enter") { e.preventDefault(); saveUpKey(); } });
 }
-function loadImg(src){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
+function loadImg(src){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("billedet kunne ikke åbnes")); im.src = src; }); }
 function canvasOf(src, max){
   const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height, k = Math.min(1, max / Math.max(sw, sh));
   const cv = document.createElement("canvas"); cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
@@ -2128,7 +2198,7 @@ async function doUpload(){
   if (upBusy || !items.length) return;
   const adding = items.reduce((s, it) => s + (it.entry ? 0 : it.vid ? it.file.size : 1.2 * 1048576), 0);
   if (siteBytes() + adding > SITE_MAX) { upStatus("Der er ikke plads til så meget mere på siden (GitHub tillader ca. 1 GB i alt). Vælg færre eller kortere videoer.", true); return; }
-  upBusy = true; $("#upGo").disabled = true; $("#upCancel").disabled = true; $("#upFiles").disabled = true;
+  upBusy = true; $("#upGo").disabled = true; $("#upCancel").disabled = true; $("#upFiles").disabled = $("#upVids").disabled = true;
   const bar = $("#upBar"), fill = bar.querySelector("i"); bar.hidden = false; fill.style.width = "0%";
   const cap = $("#upCap").value.trim(), added = new Date().toISOString(), entries = [], files = [], local = {};
   try {
@@ -2171,7 +2241,7 @@ async function doUpload(){
     upStatus(ghErrText(e) + det + (bad ? ". Tjek at nøglen har adgang til " + GH.repo + " med Contents: Read and write." : ". Prøv igen, så sendes kun det, der mangler."), true);
     if (bad) $("#upSt").insertAdjacentHTML("beforeend", ' <button class="mbtn" type="button" id="upNewKey">Indsæt ny nøgle</button>');
   } finally {
-    upBusy = false; $("#upCancel").disabled = false; $("#upFiles").disabled = false; renderUpGrid();
+    upBusy = false; $("#upCancel").disabled = false; $("#upFiles").disabled = $("#upVids").disabled = false; renderUpGrid();
   }
 }
 
