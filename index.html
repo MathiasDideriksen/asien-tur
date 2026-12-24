@@ -572,6 +572,8 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 .upgrid figure.dupe img,.upgrid figure.dupe video{opacity:.4}
 .newver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--tabbar,0px) + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:999px;background:var(--ink);color:var(--surface);box-shadow:var(--sh-2,0 8px 24px rgb(0 0 0 / .25));font-size:14px;font-weight:550;white-space:nowrap}
 .newver[hidden]{display:none}
+.upgrid figure.heic::before{content:"HEIC";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.upgrid figure.heic img{position:relative}
 </style>
 </head>
 <body>
@@ -2091,8 +2093,8 @@ function cityForDate(d){
 const upCityOf = it => $("#upCity").value || it.city || hereKey() || defaultCity();
 const upOK = () => upItems.filter(it => !it.big);
 function renderUpGrid(){
-  $("#upGrid").innerHTML = upItems.map((it, i) => '<figure data-i="' + i + '" class="' + (it.done ? "ok" : "") + (it.big ? " bad" : "") + (it.dupe ? " dupe" : "") + '">' +
-    (it.vid ? '<video src="' + it.url + '#t=0.1" muted playsinline preload="metadata"></video><span class="vb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>' : '<img src="' + it.url + '" alt="">') +
+  $("#upGrid").innerHTML = upItems.map((it, i) => '<figure data-i="' + i + '" class="' + (it.done ? "ok" : "") + (it.big ? " bad" : "") + (it.dupe ? " dupe" : "") + (!it.vid && isHeic(it.file) ? " heic" : "") + '">' +
+    (it.vid ? '<video src="' + it.url + '#t=0.1" muted playsinline preload="metadata"></video><span class="vb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>' : '<img src="' + it.url + '" alt="" onerror="this.style.visibility=\'hidden\'">') +
     '<figcaption>' + (it.dupe ? "Findes allerede" : it.big ? "For stor · " + mbTxt(it.file.size) : esc(CITY[upCityOf(it)].name) + (it.date ? " · " + (+it.date.slice(8, 10)) + "/" + (+it.date.slice(5, 7)) : "")) + '</figcaption></figure>').join("");
   const ok = upOK();
   $("#upGo").disabled = !ok.length || upBusy;
@@ -2186,10 +2188,36 @@ async function prepareVideo(it){
   thumb.width = thumb.height = 0;
   return { fb: it.file, tb, w, h, dur: Math.round((fr.dur || 0) * 10) / 10 };
 }
+/* HEIC: Safari opens it itself; other browsers (Chrome, Firefox) get a converter, fetched only when needed */
+const isHeic = f => /\.(heic|heif)$/i.test(f.name) || /^image\/hei[cf]/.test(f.type);
+let heicLib = null;
+function loadHeicLib(){
+  if (!heicLib) heicLib = new Promise((res, rej) => {
+    if (window.heic2any) { res(window.heic2any); return; }
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+    s.onload = () => window.heic2any ? res(window.heic2any) : rej(new Error("HEIC-omformeren virker ikke"));
+    s.onerror = () => { heicLib = null; rej(new Error("HEIC-omformeren kunne ikke hentes")); };
+    document.head.appendChild(s);
+  });
+  return heicLib;
+}
+async function openImage(it){
+  try { return { im: await loadImg(it.url) }; }
+  catch(e) {
+    if (!isHeic(it.file)) throw e;
+    const h2a = await loadHeicLib();
+    let jb = await h2a({ blob: it.file, toType: "image/jpeg", quality: 0.95 });
+    if (Array.isArray(jb)) jb = jb[0];
+    const u = URL.createObjectURL(jb);
+    return { im: await loadImg(u), tmp: u };
+  }
+}
 async function prepare(it){
   if (it.vid) return prepareVideo(it);
-  const im = await loadImg(it.url);
+  const { im, tmp } = await openImage(it);
   const full = canvasOf(im, FULL_PX);
+  if (tmp) URL.revokeObjectURL(tmp);
   /* thumbnails are made from the resized copy in steps, so they stay sharp */
   let t = full; while (Math.max(t.width, t.height) > THUMB_PX * 2) t = canvasOf(t, Math.max(t.width, t.height) / 2);
   const thumb = canvasOf(t, THUMB_PX);
@@ -2220,7 +2248,7 @@ async function doUpload(){
       const it = items[i], what = (it.vid ? "video " : "billede ") + (i + 1) + " af " + items.length;
       if (it.dupe) { dupes++; continue; }
       if (it.entry) { entries.push(it.entry); files.push.apply(files, it.blobs); continue; }
-      upStatus("Gør " + what + " klar …");
+      upStatus("Gør " + what + " klar" + (!it.vid && isHeic(it.file) ? " (HEIC, det tager et øjeblik)" : "") + " …");
       const ho = await sha12(it.file);
       if (isDupe(ho, null)) { it.dupe = true; dupes++; renderUpGrid(); continue; }
       let r;
@@ -2266,7 +2294,7 @@ async function doUpload(){
 }
 
 /* ---- new version of the page: GitHub Pages and browsers keep the old file for a while ---- */
-const BUILD = "20261224171347";
+const BUILD = "20261224172600";
 let verAt = 0;
 async function checkVersion(returning){
   if (BUILD === "dev" || Date.now() - verAt < 30000) return;
