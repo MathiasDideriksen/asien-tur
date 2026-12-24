@@ -548,6 +548,13 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 }
 @media (pointer:coarse){ .map{touch-action:pan-y} }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;animation:none!important}}
+#upForm.needkey .upf{display:none}
+.upkey{margin:4px 0 6px}
+.upkey p{margin:6px 0;font-size:14px;color:var(--muted)}
+.upkey ol{margin:6px 0 10px;padding-left:20px;font-size:14px;line-height:1.5}
+.upkey .row{display:flex;gap:8px}
+.upkey input{flex:1;min-width:0;font-size:16px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.upst .mbtn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -645,14 +652,15 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 <div class="sheet-bg" id="up" hidden>
   <form class="sheet" id="upForm">
     <h2>Upload billeder</h2>
-    <p>Billederne gemmes i høj kvalitet på siden og kan ses af alle med linket. Byen vælges automatisk ud fra datoen på billedet.</p>
-    <label class="drop" id="upDrop"><input type="file" id="upFiles" accept="image/*" multiple><b>Vælg billeder</b><span id="upPick">fra telefonens fotoalbum</span></label>
-    <div class="upgrid" id="upGrid"></div>
-    <label class="lf"><span>By</span><select id="upCity"></select></label>
-    <label class="lf"><span>Tekst til billederne (valgfri)</span><input id="upCap" maxlength="160" placeholder="Fx Muren ved Mutianyu" autocomplete="off"></label>
+    <p class="upf">Billederne gemmes i høj kvalitet på siden og kan ses af alle med linket. Byen vælges automatisk ud fra datoen på billedet.</p>
+    <div class="ghform upkey" id="upKey" hidden></div>
+    <label class="drop upf" id="upDrop"><input type="file" id="upFiles" accept="image/*" multiple><b>Vælg billeder</b><span id="upPick">fra telefonens fotoalbum</span></label>
+    <div class="upgrid upf" id="upGrid"></div>
+    <label class="lf upf"><span>By</span><select id="upCity"></select></label>
+    <label class="lf upf"><span>Tekst til billederne (valgfri)</span><input id="upCap" maxlength="160" placeholder="Fx Muren ved Mutianyu" autocomplete="off"></label>
     <p class="upst" id="upSt" hidden></p>
     <div class="bar upbar" id="upBar" hidden><i></i></div>
-    <div class="lockbtns"><button class="btn pri" type="submit" id="upGo" disabled>Upload</button><button class="btn" type="button" id="upCancel">Luk</button></div>
+    <div class="lockbtns"><button class="btn pri upf" type="submit" id="upGo" disabled>Upload</button><button class="btn" type="button" id="upCancel">Luk</button></div>
   </form>
 </div>
 
@@ -1861,7 +1869,8 @@ function initLightbox(){
 /* uploading needs both the GitHub key on this device and the private part unlocked with the password */
 const canUpload = () => !!(GH && ghToken() && unlocked);
 function updUploadUI(){
-  const ok = canUpload();
+  /* the button shows once unlocked; a device without the GitHub key is asked for it in the upload sheet */
+  const ok = !!(GH && unlocked);
   $$("[data-upload]").forEach(b => { b.hidden = !ok || (b.id === "fab" && curPage !== "kort" && curPage !== "billeder"); });
 }
 function ghErrText(e){
@@ -1943,13 +1952,32 @@ function renderUpGrid(){
   $("#upPick").textContent = upItems.length ? upItems.length + " valgt · tryk for at vælge andre" : "fra telefonens fotoalbum";
 }
 function upStatus(msg, err){ const el = $("#upSt"); el.hidden = !msg; el.textContent = msg || ""; el.classList.toggle("err", !!err); }
+function upKeyHTML(){
+  return '<b>Denne enhed mangler din GitHub-nøgle</b>' +
+    '<p>Billederne gemmes direkte i siden på GitHub, så hver enhed, der skal uploade, skal have nøglen én gang. Har du nøglen fra før (fx i Noter), så indsæt den. Ellers lav en ny:</p><ol>' +
+    '<li>Åbn <a class="gs" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHubs side til nye nøgler</a>.</li>' +
+    '<li>Navn: <i>asien</i>. Udløb: efter turen, fx 28/2 2027.</li>' +
+    '<li>Repository access: <i>Only select repositories</i> → <i>' + GH.repo + '</i>.</li>' +
+    '<li>Permissions → Repository permissions → <i>Contents: Read and write</i>.</li>' +
+    '<li>Tryk <i>Generate token</i>, kopiér nøglen, og indsæt den her.</li></ol>' +
+    '<div class="row"><input type="password" id="upTok" placeholder="github_pat_…" autocomplete="off" spellcheck="false"><button class="mbtn pri" type="button" id="upTokSave">Gem nøgle</button></div>';
+}
 function openUpload(){
-  if (!canUpload()) return;
+  if (!(GH && unlocked)) return;
+  const need = !ghToken();
+  $("#upForm").classList.toggle("needkey", need);
+  $("#upKey").hidden = !need;
+  if (need) { $("#upKey").innerHTML = upKeyHTML(); upStatus(""); $("#up").hidden = false; setTimeout(() => { $("#upTok").focus(); }, 30); return; }
   const sel = $("#upCity"), hk = hereKey();
   sel.innerHTML = '<option value="">Automatisk efter dato på billedet</option>' + CITIES.map(c => '<option value="' + c.key + '">' + c.n + '. ' + c.name + (c.key === hk ? ' (i dag)' : '') + '</option>').join("");
   if (!upBusy) { upItems.forEach(it => URL.revokeObjectURL(it.url)); upItems = []; $("#upFiles").value = ""; $("#upCap").value = ""; upStatus(""); $("#upBar").hidden = true; }
   renderUpGrid();
   $("#up").hidden = false;
+}
+function saveUpKey(){
+  const v = ($("#upTok").value || "").trim(); if (!v) return;
+  try { localStorage.setItem(GHKEY, v); } catch(err) {}
+  renderGhBox(); ghInit(true); updUploadUI(); openUpload();
 }
 function closeUpload(){ if (upBusy) return; $("#up").hidden = true; }
 function initUpload(){
@@ -1964,7 +1992,12 @@ function initUpload(){
     for (const it of upItems) { it.date = await exifDate(it.file); it.city = cityForDate(it.date); }
     renderUpGrid();
   });
-  $("#upForm").addEventListener("submit", e => { e.preventDefault(); doUpload(); });
+  $("#upForm").addEventListener("submit", e => { e.preventDefault(); if ($("#upForm").classList.contains("needkey")) saveUpKey(); else doUpload(); });
+  $("#up").addEventListener("click", e => {
+    if (e.target.id === "upTokSave") saveUpKey();
+    else if (e.target.id === "upNewKey") { try { localStorage.removeItem(GHKEY); } catch(err) {} renderGhBox(); setSync("ghnokey"); updUploadUI(); openUpload(); }
+  });
+  $("#up").addEventListener("keydown", e => { if (e.target.id === "upTok" && e.key === "Enter") { e.preventDefault(); saveUpKey(); } });
 }
 function loadImg(src){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
 function canvasOf(src, max){
@@ -2020,7 +2053,9 @@ async function doUpload(){
     upItems = []; upBusy = false;
     setTimeout(() => { if (upBusy) return; $("#up").hidden = true; openGallery(first); }, 1400);
   } catch(e) {
-    upStatus(ghErrText(e) + ". Prøv igen, så sendes kun de manglende billeder.", true);
+    const bad = e && (e.status === 401 || e.status === 403 || e.status === 404);
+    upStatus(ghErrText(e) + (bad ? ". Tjek at nøglen har adgang til " + GH.repo + " med Contents: Read and write." : ". Prøv igen, så sendes kun de manglende billeder."), true);
+    if (bad) $("#upSt").insertAdjacentHTML("beforeend", ' <button class="mbtn" type="button" id="upNewKey">Indsæt ny nøgle</button>');
   } finally {
     upBusy = false; $("#upCancel").disabled = false; $("#upFiles").disabled = false; renderUpGrid();
   }
