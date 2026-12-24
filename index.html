@@ -569,6 +569,7 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 .drops .drop .ico{width:22px;height:22px;color:var(--accent)}
 .uphint{font-size:13px;line-height:1.45;color:var(--muted);margin:10px 2px 0}
 .upgrid figure:not(.ok){cursor:pointer}
+.upgrid figure.dupe img,.upgrid figure.dupe video{opacity:.4}
 </style>
 </head>
 <body>
@@ -2086,9 +2087,9 @@ function cityForDate(d){
 const upCityOf = it => $("#upCity").value || it.city || hereKey() || defaultCity();
 const upOK = () => upItems.filter(it => !it.big);
 function renderUpGrid(){
-  $("#upGrid").innerHTML = upItems.map((it, i) => '<figure data-i="' + i + '" class="' + (it.done ? "ok" : "") + (it.big ? " bad" : "") + '">' +
+  $("#upGrid").innerHTML = upItems.map((it, i) => '<figure data-i="' + i + '" class="' + (it.done ? "ok" : "") + (it.big ? " bad" : "") + (it.dupe ? " dupe" : "") + '">' +
     (it.vid ? '<video src="' + it.url + '#t=0.1" muted playsinline preload="metadata"></video><span class="vb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span>' : '<img src="' + it.url + '" alt="">') +
-    '<figcaption>' + (it.big ? "For stor · " + mbTxt(it.file.size) : esc(CITY[upCityOf(it)].name) + (it.date ? " · " + (+it.date.slice(8, 10)) + "/" + (+it.date.slice(5, 7)) : "")) + '</figcaption></figure>').join("");
+    '<figcaption>' + (it.dupe ? "Findes allerede" : it.big ? "For stor · " + mbTxt(it.file.size) : esc(CITY[upCityOf(it)].name) + (it.date ? " · " + (+it.date.slice(8, 10)) + "/" + (+it.date.slice(5, 7)) : "")) + '</figcaption></figure>').join("");
   const ok = upOK();
   $("#upGo").disabled = !ok.length || upBusy;
   $("#upGo").textContent = ok.length ? "Upload " + countTxt(ok, it => it.vid) : "Upload";
@@ -2194,6 +2195,8 @@ async function prepare(it){
   [full, t, thumb].forEach(cv => { cv.width = cv.height = 0; });
   return out;
 }
+/* duplicates: ho = hash of the file as picked, hf = hash of the file stored on the site (first 12 bytes of SHA-256) */
+const sha12 = async b => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", await b.arrayBuffer()))).slice(0, 12).map(x => x.toString(16).padStart(2, "0")).join("");
 async function doUpload(){
   const items = upOK();
   if (upBusy || !items.length) return;
@@ -2202,13 +2205,24 @@ async function doUpload(){
   upBusy = true; $("#upGo").disabled = true; $("#upCancel").disabled = true; $("#upFiles").disabled = $("#upVids").disabled = true;
   const bar = $("#upBar"), fill = bar.querySelector("i"); bar.hidden = false; fill.style.width = "0%";
   const cap = $("#upCap").value.trim(), added = new Date().toISOString(), entries = [], files = [], local = {};
+  let dupes = 0;
   try {
+    /* what is on the site right now, straight from GitHub (the published photos.json can be a minute behind) */
+    let known = PHOTOS.slice();
+    try { const cur = await ghApi("/contents/photos.json"); known = JSON.parse(utf8FromB64(cur.content)).photos || known; }
+    catch(err) { if (err.status !== 404) { err.step = "tjekker siden"; throw err; } }
+    const isDupe = (ho, hf) => known.concat(entries).some(x => (ho && x.ho === ho) || (hf && x.hf === hf));
     for (let i = 0; i < items.length; i++) {
       const it = items[i], what = (it.vid ? "video " : "billede ") + (i + 1) + " af " + items.length;
+      if (it.dupe) { dupes++; continue; }
       if (it.entry) { entries.push(it.entry); files.push.apply(files, it.blobs); continue; }
       upStatus("Gør " + what + " klar …");
+      const ho = await sha12(it.file);
+      if (isDupe(ho, null)) { it.dupe = true; dupes++; renderUpGrid(); continue; }
       let r;
       try { r = await prepare(it); } catch(err) { err.prep = what; err.step = "klargøring"; throw err; }
+      const hf = it.vid ? ho : await sha12(r.fb);
+      if (isDupe(ho, hf)) { it.dupe = true; dupes++; renderUpGrid(); continue; }
       const city = upCityOf(it), day = (it.date || todayStr()).slice(0, 10).replace(/-/g, "");
       const id = day + "-" + Math.random().toString(36).slice(2, 8);
       const base = "photos/" + city + "/" + id;
@@ -2218,12 +2232,13 @@ async function doUpload(){
       const bt = await ghApi("/git/blobs", { method: "POST", body: { content: await blobB64(r.tb), encoding: "base64" } });
       const ext = it.vid ? ".mp4" : ".jpg";
       it.blobs = [{ path: base + ext, sha: bf.sha }, { path: base + "-t.jpg", sha: bt.sha }];
-      it.entry = { id, city, f: base + ext, t: base + "-t.jpg", w: r.w, h: r.h, d: it.date || null, a: added, c: cap || undefined, s: r.fb.size + r.tb.size };
+      it.entry = { id, city, f: base + ext, t: base + "-t.jpg", w: r.w, h: r.h, d: it.date || null, a: added, c: cap || undefined, s: r.fb.size + r.tb.size, ho, hf };
       if (it.vid) { it.entry.v = 1; it.entry.dur = r.dur; }
       local[id] = { f: URL.createObjectURL(r.fb), t: URL.createObjectURL(r.tb) };
       entries.push(it.entry); files.push.apply(files, it.blobs);
       it.done = true; renderUpGrid(); fill.style.width = (90 * (i + 1) / items.length) + "%";
     }
+    if (!entries.length) { fill.style.width = "100%"; upStatus(dupes === 1 ? "Det er allerede på siden, så der blev ikke lagt noget op." : "Det hele er allerede på siden, så der blev ikke lagt noget op."); return; }
     upStatus("Gemmer på siden …");
     const names = Array.from(new Set(entries.map(x => CITY[x.city].name))).join(", ");
     const man = await ghCommit(files, m => { const have = new Set((m.photos || []).map(x => x.id)); m.photos = (m.photos || []).concat(entries.filter(x => !have.has(x.id))); return m; },
@@ -2231,11 +2246,11 @@ async function doUpload(){
     Object.assign(LOCALURL, local);
     PHOTOS = cleanPhotos(man.photos);
     fill.style.width = "100%";
-    upStatus(countTxt(entries) + " er lagt op. Familien kan se " + (entries.length === 1 ? "det" : "dem") + " om et minuts tid.");
+    upStatus(countTxt(entries) + " er lagt op. Familien kan se " + (entries.length === 1 ? "det" : "dem") + " om et minuts tid." + (dupes ? " " + dupes + " var der allerede og blev sprunget over." : ""));
     photosChanged();
     const first = entries[0].city;
     upItems = []; upBusy = false;
-    setTimeout(() => { if (upBusy) return; $("#up").hidden = true; openGallery(first); }, 1400);
+    setTimeout(() => { if (upBusy) return; $("#up").hidden = true; openGallery(first); }, dupes ? 3200 : 1400);
   } catch(e) {
     const bad = e && (e.status === 401 || e.status === 403 || e.status === 404);
     const det = e ? " [" + (e.status ? "HTTP " + e.status : (e.name || "Fejl") + ": " + (e.message || "")) + (e.step ? " · " + e.step : "") + "]" : "";
