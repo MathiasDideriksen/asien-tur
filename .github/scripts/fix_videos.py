@@ -28,7 +28,7 @@ def convert(src, dst, thumb, trc):
         vf = "format=yuv420p"
     vf += ",scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))'"
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-map", "0:v:0", "-map", "0:a:0?",
-        "-vf", vf, "-fpsmax", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-profile:v", "high",
+        "-vf", vf, "-fpsmax", "30", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-profile:v", "high",
         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-map_metadata", "0", dst], check=True)
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", "0.5", "-i", dst, "-frames:v", "1",
         "-vf", "scale='if(gt(iw,ih),720,-2)':'if(gt(iw,ih),-2,720)'", "-q:v", "4", thumb], check=True)
@@ -39,7 +39,8 @@ def main():
     for p in man.get("photos", []):
         if not p.get("v") or not os.path.exists(p["f"]): continue
         v, dur = probe(p["f"])
-        if v.get("codec_name") == "h264" and v.get("pix_fmt") == "yuv420p": continue
+        # yuvj420p is the same 8-bit 4:2:0 picture in full range and plays everywhere, so it counts as done
+        if v.get("codec_name") == "h264" and v.get("pix_fmt") in ("yuv420p", "yuvj420p"): continue
         key = sha(p["f"], 40)
         out, th = os.path.join(CACHE, key + ".mp4"), os.path.join(CACHE, key + ".jpg")
         if not (os.path.exists(out) and os.path.exists(th)):
