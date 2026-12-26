@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-26T17:31:40.575Z",
+ "updated": "2026-12-26T17:31:55.072Z",
  "photos": [
   {
    "id": "20261219-v8ny43",
@@ -1058,6 +1058,19 @@
    "ho": "e316d3e0603de4492859da22",
    "hf": "c0d74fed9505202d251f5ec1",
    "c": "The Bund"
+  },
+  {
+   "id": "20261223-k7kyqz",
+   "city": "shanghai",
+   "f": "photos/shanghai/20261223-k7kyqz.jpg",
+   "t": "photos/shanghai/20261223-k7kyqz-t.jpg",
+   "w": 1707,
+   "h": 2560,
+   "d": "2026-12-23T18:28",
+   "a": "2026-12-26T17:31:48.599Z",
+   "s": 607696,
+   "ho": "f6f7e60ed76c7f0c31860bdc",
+   "hf": "17c4da1e2d65caaa5c8445df"
   }
  ]
 }
