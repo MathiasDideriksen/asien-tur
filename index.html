@@ -441,6 +441,25 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 .gsec-h h2{font-size:clamp(24px,3vw,30px)}
 .gsec-h .gm{color:var(--muted);font-size:14px}
 .gsec-h .gl{margin-left:auto;padding:5px 12px;font-size:13px}
+.gsec-h .gbtns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.gsec-h .gbtns .gl{margin-left:0}
+.ordbar{position:sticky;top:66px;z-index:6;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 12px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--rule);box-shadow:var(--sh-2)}
+.ordbar #ordSt{flex:1 1 220px;font-size:13.5px;line-height:1.35;color:var(--muted)}
+.ordbar #ordSt.err{color:var(--ny1);font-weight:600}
+.ordbar .ordb{display:flex;gap:8px;margin-left:auto}
+.ording .tile{cursor:grab;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ording .tile img{pointer-events:none;-webkit-user-drag:none}
+.ording .tile:hover img{transform:none}
+.tile .onum{position:absolute;top:6px;left:6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgb(0 0 0 / .62);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.tile .omv{position:absolute;bottom:6px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:rgb(0 0 0 / .55);color:#fff;display:grid;place-items:center;cursor:pointer}
+.tile .omv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tile .omv[data-omv="-1"]{left:6px}
+.tile .omv[data-omv="1"]{right:6px}
+.tile .omv:hover{background:rgb(0 0 0 / .78)}
+.tile .omv[disabled]{opacity:.4}
+.ording .o-ghost{opacity:.3}
+.ording .o-chosen{box-shadow:0 0 0 3px var(--accent),var(--sh-2)}
+.o-drag{transform:scale(1.04);box-shadow:var(--sh-3)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .tile{appearance:none;border:0;padding:0;position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;cursor:zoom-in;background:var(--line);box-shadow:var(--sh-1)}
 .tile.big{grid-column:span 2;grid-row:span 2}
@@ -1477,6 +1496,7 @@ function showPage(p){
   PAGES.forEach(x => { $("#page-" + x).hidden = x !== p; });
   $$(".pg[data-page]").forEach(b => { if (b.dataset.page === p) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
   if (p !== "kort" && mapApi) mapApi.closePop();
+  if (p !== "billeder" && ordCity) dropOrder();
   if (p === "billeder") { renderGallery(); markSeen(); }
   updUploadUI();
   if (changed) window.scrollTo(0, 0);
@@ -1749,7 +1769,11 @@ const NEW_MS = 72 * 3600 * 1000;
 const SEENKEY = "asien-rundtur-photos-seen";
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[ch]));
 const byAdded = (a, b) => (b.a || "").localeCompare(a.a || "") || (b.d || "").localeCompare(a.d || "");
-const byTaken = (a, b) => (a.d || a.a || "").localeCompare(b.d || b.a || "") || (a.a || "").localeCompare(b.a || "") || a.id.localeCompare(b.id);
+/* order within a city: o is an optional sort key set when the photos are put in order by hand. It is on the same scale as the
+   time a photo was taken (ms, trip-local time read as UTC), so a moved photo keeps its place and later uploads still slot in by time. */
+const takenMs = p => { const d = p.d || "", t = d ? Date.parse(d.length >= 16 ? d.slice(0, 16) + ":00Z" : d.slice(0, 10) + "T00:00:00Z") : Date.parse(p.a || ""); return isNaN(t) ? 0 : t; };
+const okey = p => typeof p.o === "number" && isFinite(p.o) ? p.o : takenMs(p);
+const byTaken = (a, b) => (okey(a) - okey(b)) || (a.a || "").localeCompare(b.a || "") || a.id.localeCompare(b.id);
 const thumbURL = p => (LOCALURL[p.id] && LOCALURL[p.id].t) || p.t;
 const fullURL = p => (LOCALURL[p.id] && LOCALURL[p.id].f) || p.f;
 const isNewPhoto = p => !!p.a && Date.now() - Date.parse(p.a) < NEW_MS;
@@ -1778,14 +1802,15 @@ async function loadPhotos(){
     const next = cleanPhotos(j.photos);
     /* keep photos uploaded from this device until GitHub Pages has published them */
     PHOTOS.forEach(p => { if (LOCALURL[p.id] && !next.some(x => x.id === p.id) && !LOCALURL[p.id].gone) next.push(p); });
-    if (JSON.stringify(next.map(p => p.id + p.city + (p.c || ""))) === JSON.stringify(PHOTOS.map(p => p.id + p.city + (p.c || "")))) return;
+    const sig = l => JSON.stringify(l.map(p => [p.id, p.city, p.c || "", p.o == null ? "" : p.o]));
+    if (sig(next) === sig(PHOTOS)) return;
     PHOTOS = next;
     photosChanged();
   } catch(e) {}
 }
 function photosChanged(){
   renderChips(); renderNow();
-  if (curPage === "billeder") renderGallery();
+  if (curPage === "billeder" && !ordCity) renderGallery();  /* never redraw under a reordering in progress */
   if (selected) { renderPanel(selected); sync(); }
   if (mapApi) mapApi.refresh();
   newBadge();
@@ -1806,21 +1831,27 @@ function renderGallery(){
   const body = $("#galBody"), fil = $("#galFilter"); if (!body) return;
   const order = galOrder();
   if (galCity && PHOTOS.length && !cityPhotos(galCity).length) galCity = null;  /* keep a deep link until photos.json has loaded */
+  if (ordCity && (cityPhotos(ordCity).length < 2 || !canUpload())) dropOrder();
+  const ord = ordCity;
   $("#galSub").textContent = PHOTOS.length ? countTxt(PHOTOS) + " fra " + order.length + (order.length === 1 ? " by" : " byer") + ". Tryk på et billede for at se det i fuld størrelse" + (PHOTOS.some(isVid) ? " eller afspille videoen." : ".") : "Billeder fra turen, by for by.";
-  fil.hidden = order.length < 2;
+  fil.hidden = order.length < 2 || !!ord;
   fil.innerHTML = '<button class="mbtn" data-galf="" aria-pressed="' + !galCity + '">Alle <span class="n2">' + PHOTOS.length + '</span></button>' +
     order.map(c => '<button class="mbtn" data-galf="' + c.key + '" aria-pressed="' + (galCity === c.key) + '">' + c.name + ' <span class="n2">' + cityPhotos(c.key).length + '</span>' + (isNewCity(c.key) ? '<span class="ny-tag">NYHED</span>' : '') + '</button>').join("");
   if (!PHOTOS.length) {
     body.innerHTML = '<div class="empty"><b>Ingen billeder endnu</b>' + (canUpload() ? 'Tryk på <i>Upload billeder</i> for at lægge de første op.' : 'De første billeder kommer snart. Kig forbi igen.') + '</div>';
     return;
   }
-  body.innerHTML = (galCity ? order.filter(c => c.key === galCity) : order).map(c => {
-    const ps = cityPhotos(c.key).sort(byTaken);
-    return '<section class="gsec ' + c.cc + '" id="g-' + c.key + '"><div class="gsec-h"><h2>' + c.name + (isNewCity(c.key) ? '<span class="ny-tag ny-inline">NYHED</span>' : '') + '</h2>' +
+  const show = ord || galCity;
+  body.innerHTML = (show ? order.filter(c => c.key === show) : order).map(c => {
+    const ps = cityPhotos(c.key).sort(byTaken), o = ord === c.key;
+    return '<section class="gsec ' + c.cc + '" id="g-' + c.key + '"><div class="gsec-h"><h2>' + c.name + (!o && isNewCity(c.key) ? '<span class="ny-tag ny-inline">NYHED</span>' : '') + '</h2>' +
       '<span class="gm">' + c.country + ' · ' + c.dates + ' · ' + countTxt(ps) + '</span>' +
-      '<button class="mbtn gl" data-city="' + c.key + '">Se på kortet</button></div>' +
-      '<div class="grid">' + ps.map((p, i) => tileHTML(p, i === 0 && ps.length >= 5)).join("") + '</div></section>';
+      (o ? '' : '<span class="gbtns">' + (canUpload() && ps.length > 1 ? '<button class="mbtn gl" data-ord="' + c.key + '">Ændr rækkefølge</button>' : '') +
+        '<button class="mbtn gl" data-city="' + c.key + '">Se på kortet</button></span>') + '</div>' +
+      (o ? '<div class="ordbar"><span id="ordSt">' + ordHelp() + '</span><span class="ordb"><button class="mbtn" data-ordx>Annullér</button><button class="mbtn pri" data-ordsave>Gem rækkefølge</button></span></div>' : '') +
+      '<div class="grid' + (o ? ' ording" data-grid="' + c.key : '') + '">' + ps.map((p, i) => o ? ordTileHTML(p, i) : tileHTML(p, i === 0 && ps.length >= 5)).join("") + '</div></section>';
   }).join("");
+  if (ord) { ordNumber(); attachSort(); }
 }
 function cityGalHTML(c){
   const ps = cityPhotos(c.key).sort(byTaken); if (!ps.length) return "";
@@ -1833,6 +1864,113 @@ function openGallery(key){
   galCity = key && CITY[key] ? key : null;
   const h = "#billeder" + (galCity ? "/" + galCity : "");
   if (location.hash !== h) location.hash = h.slice(1); else route();
+}
+
+/* ---- put a city's photos in order by hand (drag, or the arrows on each photo) ---- */
+let ordCity = null, ordBusy = false, ordSort = null, sortLib = null;
+const ordHelp = () => window.matchMedia("(pointer:coarse)").matches ? "Hold fingeren på et billede et øjeblik, og træk det på plads. Pilene flytter ét trin." : "Træk billederne på plads, eller brug pilene på hvert billede.";
+const CHEV = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7') + '"/></svg>';
+function ordTileHTML(p, i){
+  return '<div class="tile ord" data-oid="' + p.id + '"><img src="' + esc(thumbURL(p)) + '" alt="' + esc(p.c || "") + '" draggable="false" decoding="async">' + vbadge(p) +
+    '<span class="onum">' + (i + 1) + '</span><button class="omv" data-omv="-1" aria-label="Flyt et trin frem">' + CHEV(-1) + '</button><button class="omv" data-omv="1" aria-label="Flyt et trin tilbage">' + CHEV(1) + '</button></div>';
+}
+const ordGrid = () => ordCity ? document.querySelector('[data-grid="' + ordCity + '"]') : null;
+function ordNumber(){
+  const g = ordGrid(); if (!g) return;
+  const ts = Array.from(g.children);
+  ts.forEach((t, i) => {
+    const n = t.querySelector(".onum"); if (n) n.textContent = i + 1;
+    t.querySelectorAll("[data-omv]").forEach(m => { m.disabled = ordBusy || (+m.dataset.omv < 0 ? i === 0 : i === ts.length - 1); });
+  });
+}
+function ordSt(msg, err){ const el = $("#ordSt"); if (el) { el.textContent = msg; el.classList.toggle("err", !!err); } }
+function loadSortable(){
+  if (window.Sortable) return Promise.resolve(window.Sortable);
+  return sortLib || (sortLib = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "lib/sortable-1.15.7.min.js";
+    s.onload = () => window.Sortable ? res(window.Sortable) : rej(new Error("sortable"));
+    s.onerror = () => { sortLib = null; rej(new Error("sortable")); };
+    document.head.appendChild(s);
+  }));
+}
+async function attachSort(){
+  const key = ordCity;
+  try {
+    const S = await loadSortable(), g = ordGrid();
+    if (!g || ordCity !== key || g.dataset.srt) return;
+    if (ordSort) { try { ordSort.destroy(); } catch(e) {} }
+    g.dataset.srt = "1";
+    ordSort = S.create(g, { animation: 160, forceFallback: true, fallbackTolerance: 3, delay: 170, delayOnTouchOnly: true, touchStartThreshold: 5,
+      filter: ".omv", preventOnFilter: false, ghostClass: "o-ghost", chosenClass: "o-chosen", dragClass: "o-drag",
+      scroll: true, bubbleScroll: true, scrollSensitivity: 90, scrollSpeed: 14, onEnd: ordNumber });
+  } catch(e) { if (ordCity === key) ordSt("Træk virker ikke lige nu. Brug pilene på billederne i stedet.", true); }
+}
+function dropOrder(){ if (ordSort) { try { ordSort.destroy(); } catch(e) {} ordSort = null; } ordCity = null; ordBusy = false; }
+function startOrder(key){
+  if (!canUpload() || cityPhotos(key).length < 2) return;
+  ordCity = key; renderGallery();
+  const sec = $("#g-" + key); if (sec) sec.scrollIntoView({ block: "start" });
+}
+function endOrder(){
+  const k = ordCity; dropOrder();
+  if (curPage !== "billeder") return;
+  renderGallery();
+  const sec = k && $("#g-" + k); if (sec) sec.scrollIntoView({ block: "start" });
+}
+function ordMove(btn){
+  const t = btn.closest("[data-oid]"), g = t && t.parentElement; if (!g || ordBusy) return;
+  if (+btn.dataset.omv < 0) { if (t.previousElementSibling) g.insertBefore(t, t.previousElementSibling); }
+  else if (t.nextElementSibling) g.insertBefore(t.nextElementSibling, t);
+  ordNumber(); btn.focus({ preventScroll: true });
+}
+/* new sort keys for a city in the wanted order: keep the longest run of photos that are already in order and give only
+   the others a key between their new neighbours, so as little as possible changes */
+function newKeys(list){
+  const n = list.length, k = list.map(okey), len = new Array(n).fill(1), prev = new Array(n).fill(-1);
+  for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (k[j] < k[i] && len[j] + 1 > len[i]) { len[i] = len[j] + 1; prev[i] = j; }
+  let best = 0; for (let i = 1; i < n; i++) if (len[i] > len[best]) best = i;
+  const keep = new Set(); for (let i = best; i >= 0; i = prev[i]) keep.add(i);
+  const out = {};
+  for (let i = 0; i < n; ) {
+    if (keep.has(i)) { i++; continue; }
+    let j = i; while (j < n && !keep.has(j)) j++;
+    const L = i > 0 ? k[i - 1] : null, R = j < n ? k[j] : null, m = j - i;
+    for (let x = 0; x < m; x++) {
+      const v = L == null ? R - (m - x) * 60000 : R == null ? L + (x + 1) * 60000 : L + (R - L) * (x + 1) / (m + 1);
+      k[i + x] = v; out[list[i + x].id] = v;
+    }
+    i = j;
+  }
+  return out;
+}
+async function saveOrder(){
+  const key = ordCity, g = ordGrid(); if (!key || !g || ordBusy) return;
+  const cur = cityPhotos(key).sort(byTaken);
+  const list = Array.from(g.querySelectorAll("[data-oid]")).map(t => cur.find(p => p.id === t.dataset.oid)).filter(Boolean);
+  if (list.map(p => p.id).join() === cur.map(p => p.id).join()) { endOrder(); return; }
+  const keys = newKeys(list);
+  ordBusy = true; if (ordSort) ordSort.option("disabled", true);
+  $$("[data-ordsave],[data-ordx],.omv").forEach(b => { b.disabled = true; });
+  ordSt("Gemmer …");
+  try {
+    const man = await ghCommit([], m => { (m.photos || []).forEach(p => { if (Object.prototype.hasOwnProperty.call(keys, p.id)) p.o = keys[p.id]; }); return m; }, "Ny rækkefølge for billederne fra " + CITY[key].name);
+    PHOTOS.forEach(p => { if (LOCALURL[p.id] && !man.photos.some(x => x.id === p.id) && !LOCALURL[p.id].gone) man.photos.push(p); });
+    PHOTOS = cleanPhotos(man.photos);
+    endOrder(); photosChanged();
+  } catch(e) {
+    ordBusy = false; if (ordSort) ordSort.option("disabled", false);
+    $$("[data-ordsave],[data-ordx],.omv").forEach(b => { b.disabled = false; });
+    ordSt(ghErrText(e), true);
+  }
+}
+function initOrder(){
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-ord],[data-ordx],[data-ordsave],[data-omv]"); if (!b || b.disabled) return;
+    if (b.hasAttribute("data-ord")) startOrder(b.dataset.ord);
+    else if (b.hasAttribute("data-ordx")) { if (!ordBusy) endOrder(); }
+    else if (b.hasAttribute("data-ordsave")) saveOrder();
+    else ordMove(b);
+  });
 }
 
 /* ---- lightbox ---- */
@@ -1919,10 +2057,14 @@ function initLightbox(){
 /* ---- GitHub: write photos and photos.json in one commit (Git Data API, same token as the data sync) ---- */
 /* uploading needs both the GitHub key on this device and the private part unlocked with the password */
 const canUpload = () => !!(GH && ghToken() && unlocked);
+let lastCan = null;
 function updUploadUI(){
   /* the button shows once unlocked; a device without the GitHub key is asked for it in the upload sheet */
   const ok = !!(GH && unlocked);
   $$("[data-upload]").forEach(b => { b.hidden = !ok || (b.id === "fab" && curPage !== "kort" && curPage !== "billeder"); });
+  const can = canUpload();
+  if (lastCan !== null && can !== lastCan) { if (ordCity) endOrder(); else if (curPage === "billeder") renderGallery(); }
+  lastCan = can;
 }
 function ghErrText(e){
   if (e && (e.status === 401 || e.status === 403)) return "GitHub-nøglen virker ikke";
@@ -2292,7 +2434,7 @@ async function doUpload(){
 }
 
 /* ---- new version of the page: GitHub Pages and browsers keep the old file for a while ---- */
-const BUILD = "20261224173225";
+const BUILD = "20261226172708";
 let verAt = 0;
 async function checkVersion(returning){
   if (BUILD === "dev" || Date.now() - verAt < 30000) return;
@@ -2301,7 +2443,7 @@ async function checkVersion(returning){
     const r = await fetch("version.json?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) return;
     const v = (await r.json()).build;
     if (!v || v <= BUILD) return;
-    const busy = upBusy || !$("#up").hidden || !$("#lbx").hidden || !$("#lock").hidden || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+    const busy = upBusy || !!ordCity || !$("#up").hidden || !$("#lbx").hidden || !$("#lock").hidden || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
     if (returning && !busy) { location.reload(); return; }
     $("#newver").hidden = false;
   } catch(e) {}
@@ -2339,7 +2481,7 @@ function initSpy(){
 
 renderChips(); renderNow();
 route(); initMap(); if (selected && mapApi) mapApi.highlight(selected);
-header(); sync(); initVault(); initTheme(); initLightbox(); initUpload(); updUploadUI(); loadPhotos(); initVersion();
+header(); sync(); initVault(); initTheme(); initLightbox(); initUpload(); initOrder(); updUploadUI(); loadPhotos(); initVersion();
 /* the date labels are computed at render time: redo them when the date changes while the page stays open */
 let lastDay = todayStr();
 const dayCheck = () => { tickClock(); const d = todayStr(); if (d !== lastDay) { lastDay = d; renderChips(); renderNow(); header(); sync(); if (mapApi) mapApi.refresh(); } };
