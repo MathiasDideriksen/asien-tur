@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-26T17:06:07.299Z",
+ "updated": "2026-12-26T17:30:28.698Z",
  "photos": [
   {
    "id": "20261219-v8ny43",
@@ -1025,22 +1025,6 @@
    "ho": "15dc5970c814ded6b9333421",
    "hf": "cf4ac6cfc5167bdf0fda9032",
    "c": "Suzhou-dagstur"
-  },
-  {
-   "id": "20261224-ahhoik",
-   "city": "shanghai",
-   "f": "photos/shanghai/20261224-ahhoik.mp4",
-   "t": "photos/shanghai/20261224-ahhoik-t.jpg",
-   "w": 1080,
-   "h": 1920,
-   "d": "2026-12-24T10:22",
-   "a": "2026-12-26T16:46:46.940Z",
-   "s": 12370489,
-   "ho": "bb55c5dd9cd9f3fc7fe0cb66",
-   "hf": "c8e2517dcf114990f6a2aa5c",
-   "v": 1,
-   "dur": 6.8,
-   "c": "Yu-haven"
   },
   {
    "id": "20261224-x1svyk",
