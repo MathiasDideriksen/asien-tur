@@ -1393,7 +1393,8 @@
    "a": "2026-12-27T11:57:51.795Z",
    "s": 819331,
    "ho": "31b6748a6626532957edf40d",
-   "hf": "09fff26af5231bb291aa7309"
+   "hf": "09fff26af5231bb291aa7309",
+   "c": "Aftensmad i Beijing"
   },
   {
    "id": "20261220-gqyg9s",
@@ -1406,7 +1407,8 @@
    "a": "2026-12-27T11:57:51.795Z",
    "s": 591316,
    "ho": "21376c79220ba3a167c7e94d",
-   "hf": "70470ffb0a8687356c88edad"
+   "hf": "70470ffb0a8687356c88edad",
+   "c": "Den Kinesiske Mur ved Mutianyu – en af de bedst bevarede dele af muren, nord for Beijing"
   },
   {
    "id": "20261221-6gadx2",
@@ -1419,7 +1421,8 @@
    "a": "2026-12-27T11:57:51.795Z",
    "s": 1639691,
    "ho": "6d023305c39a7bf6bd7b13f4",
-   "hf": "e55b6a9f23fba476df33a273"
+   "hf": "e55b6a9f23fba476df33a273",
+   "c": "Lama-templet (Yonghegong)"
   },
   {
    "id": "20261221-bji6tu",
@@ -1432,7 +1435,8 @@
    "a": "2026-12-27T11:57:51.795Z",
    "s": 1142223,
    "ho": "0b88284f83187be718a7e684",
-   "hf": "29e0b17585179592f27afc87"
+   "hf": "29e0b17585179592f27afc87",
+   "c": "Lama-templet (Yonghegong)"
   },
   {
    "id": "20261221-eew5tj",
@@ -1445,7 +1449,8 @@
    "a": "2026-12-27T11:57:51.795Z",
    "s": 846968,
    "ho": "f749a8403de102c5d2a34404",
-   "hf": "c602d76fcff70c9c20b5637f"
+   "hf": "c602d76fcff70c9c20b5637f",
+   "c": "Lama-templet (Yonghegong)"
   },
   {
    "id": "20261226-sqc6dv",
@@ -1458,7 +1463,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 1075783,
    "ho": "022ba590fc063ebc59a609cb",
-   "hf": "2cb4b17858f6d445542f022c"
+   "hf": "2cb4b17858f6d445542f022c",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-s8p377",
@@ -1472,7 +1478,8 @@
    "s": 960436,
    "ho": "2ce6c225f3414a3da1d834ed",
    "hf": "0363b24382aef4198582d2ea",
-   "o": 1798286430000
+   "o": 1798286430000,
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-n1paj9",
@@ -1485,7 +1492,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 938429,
    "ho": "c9fb752e89543495109e4286",
-   "hf": "f4bb03b169b623d222bfb005"
+   "hf": "f4bb03b169b623d222bfb005",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-pm0ax9",
@@ -1498,7 +1506,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 800597,
    "ho": "de0ff84b37ccaabd9b14fbda",
-   "hf": "8dda5aedda613fd0c8204fdc"
+   "hf": "8dda5aedda613fd0c8204fdc",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-ra8pkw",
@@ -1511,7 +1520,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 841989,
    "ho": "e828f4ec0e983c5a2192e835",
-   "hf": "8af161f70b95c3885548537f"
+   "hf": "8af161f70b95c3885548537f",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-c3kojl",
@@ -1524,7 +1534,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 969514,
    "ho": "f610cf0563234e3ae9afee2f",
-   "hf": "55122eb5334b5b9e26bb2ddb"
+   "hf": "55122eb5334b5b9e26bb2ddb",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-9rlfzt",
@@ -1537,7 +1548,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 582823,
    "ho": "3442387b7bea135e14f10c65",
-   "hf": "b3553f8a37a8666b849e34c4"
+   "hf": "b3553f8a37a8666b849e34c4",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-9n4674",
@@ -1550,7 +1562,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 711817,
    "ho": "8adbce2b74a76919d71f4f97",
-   "hf": "1b4e4d6aa3d18f860cc12edb"
+   "hf": "1b4e4d6aa3d18f860cc12edb",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-8ts46u",
@@ -1563,7 +1576,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 471846,
    "ho": "6aec6df643906e11286f21be",
-   "hf": "b0fd5dcec88fe11206fe51f1"
+   "hf": "b0fd5dcec88fe11206fe51f1",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-dsmzqo",
@@ -1576,7 +1590,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 583363,
    "ho": "f5be493a441d7a82d48b1177",
-   "hf": "3ed2dc7df3f47c395cdfa749"
+   "hf": "3ed2dc7df3f47c395cdfa749",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-0hfo03",
@@ -1589,7 +1604,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 244642,
    "ho": "8029757718da18c2e107225e",
-   "hf": "6e64dfbb5c9bb71659c81714"
+   "hf": "6e64dfbb5c9bb71659c81714",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-18gc9p",
@@ -1602,7 +1618,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 668588,
    "ho": "9f589e31410eaa744bb5b8a3",
-   "hf": "8bea4e43a7aa1f4d89553aae"
+   "hf": "8bea4e43a7aa1f4d89553aae",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-rlnhnz",
@@ -1615,7 +1632,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 756205,
    "ho": "c720d69e102feda95270fefa",
-   "hf": "78c95e2680933e32c7e4ac1b"
+   "hf": "78c95e2680933e32c7e4ac1b",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-7dh6ca",
@@ -1628,7 +1646,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 763225,
    "ho": "e03b9188d1d3b99094d4332b",
-   "hf": "3df0d9ed4f09d52f78b88de2"
+   "hf": "3df0d9ed4f09d52f78b88de2",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-cvj4bw",
@@ -1641,7 +1660,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 598895,
    "ho": "e04d84927064d6a959bfd482",
-   "hf": "4b1ffc587a0ca39a8572b117"
+   "hf": "4b1ffc587a0ca39a8572b117",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-cwu2w1",
@@ -1655,7 +1675,8 @@
    "s": 1179419,
    "ho": "de145d96e17b7c8445da7599",
    "hf": "a39686d45311bdb1de0abb02",
-   "o": 1798285980000
+   "o": 1798285980000,
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-6w2zcm",
@@ -1669,7 +1690,8 @@
    "s": 1335950,
    "ho": "a480c2d5f65304017755e92a",
    "hf": "95e89fa8a5f854e9b5b83248",
-   "o": 1798286600000
+   "o": 1798286600000,
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-ca0jub",
@@ -1682,7 +1704,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 675662,
    "ho": "739c76a2af8831728c09219f",
-   "hf": "48ef80a55ebc1bfd1b0707d1"
+   "hf": "48ef80a55ebc1bfd1b0707d1",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-pzh0nj",
@@ -1696,7 +1719,8 @@
    "s": 1016565,
    "ho": "cadc322818b5bdeba3a5e3a0",
    "hf": "d7fed13e3acf60c531629797",
-   "o": 1798286670000
+   "o": 1798286670000,
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-3ptkm2",
@@ -1709,7 +1733,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 632409,
    "ho": "bd7eb41df6dcc901a347fe4b",
-   "hf": "b27cd9d2488e6eb6d277fa11"
+   "hf": "b27cd9d2488e6eb6d277fa11",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-dwniom",
@@ -1722,7 +1747,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 470676,
    "ho": "726a8f0fc1fe4d53726f8cbf",
-   "hf": "5f720d2c02e79d27151aa14e"
+   "hf": "5f720d2c02e79d27151aa14e",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-h29r63",
@@ -1735,7 +1761,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 719693,
    "ho": "93b78894b94d28f75676dd48",
-   "hf": "cf60983f115043afb38bea77"
+   "hf": "cf60983f115043afb38bea77",
+   "c": "Frokost ved Terrakottahæren"
   },
   {
    "id": "20261226-0rkx6v",
@@ -1748,7 +1775,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 531491,
    "ho": "c2b778fb13270f5257e8562e",
-   "hf": "eb3e64ae5abf230cf7b91b57"
+   "hf": "eb3e64ae5abf230cf7b91b57",
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-efnczg",
@@ -1761,7 +1789,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 936442,
    "ho": "01a1afb19de394c518634813",
-   "hf": "78cba5a736bebae2e9a29f3d"
+   "hf": "78cba5a736bebae2e9a29f3d",
+   "c": "Den Store Moské – en moské bygget som et kinesisk tempel"
   },
   {
    "id": "20261226-19kdej",
@@ -1774,7 +1803,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 1261501,
    "ho": "aba6efc57b968a2908c31db4",
-   "hf": "1994ecd5a881c3844f01542a"
+   "hf": "1994ecd5a881c3844f01542a",
+   "c": "Den Store Moské – en moské bygget som et kinesisk tempel"
   },
   {
    "id": "20261226-sezzin",
@@ -1787,7 +1817,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 919558,
    "ho": "73d2c83b9fef37526202f0e2",
-   "hf": "5b9471c21100d93daa5cd35e"
+   "hf": "5b9471c21100d93daa5cd35e",
+   "c": "Den Store Moské – en moské bygget som et kinesisk tempel"
   },
   {
    "id": "20261226-mbb9pi",
@@ -1800,7 +1831,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 942230,
    "ho": "1c0ceebe0697cd3810b1aa9b",
-   "hf": "c8d06555e28226916158eb6b"
+   "hf": "c8d06555e28226916158eb6b",
+   "c": "Den Store Moské – en moské bygget som et kinesisk tempel"
   },
   {
    "id": "20261226-t5sndt",
@@ -1813,7 +1845,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 299080,
    "ho": "bfafd778e25f6fdf27c49fd9",
-   "hf": "348cac4cb9e4b711aba08da8"
+   "hf": "348cac4cb9e4b711aba08da8",
+   "c": "Den Store Moské – en moské bygget som et kinesisk tempel"
   },
   {
    "id": "20261226-pm349e",
@@ -1826,7 +1859,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 830945,
    "ho": "41b6b6666a4ef02a28285295",
-   "hf": "c1c980115550dd5d8872f1dc"
+   "hf": "c1c980115550dd5d8872f1dc",
+   "c": "Den Store Moské – en moské bygget som et kinesisk tempel"
   },
   {
    "id": "20261226-dj3lvf",
@@ -1839,7 +1873,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 1043870,
    "ho": "954b62b25cfc06f1dd891e71",
-   "hf": "e0fa90d0c69daf1d73c4a252"
+   "hf": "e0fa90d0c69daf1d73c4a252",
+   "c": "Den Store Moské – en moské bygget som et kinesisk tempel"
   },
   {
    "id": "20261226-61lsxt",
@@ -1852,7 +1887,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 856693,
    "ho": "965ad5678a34e7a3ec5efb15",
-   "hf": "2bc9c28ad0fbfd657649f14b"
+   "hf": "2bc9c28ad0fbfd657649f14b",
+   "c": "Bymuren"
   },
   {
    "id": "20261226-gzu6f9",
@@ -1865,7 +1901,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 1369954,
    "ho": "c00f32afb0fa9b4df3a3dc2e",
-   "hf": "8e36e273740ad4c58c427182"
+   "hf": "8e36e273740ad4c58c427182",
+   "c": "Bymuren"
   },
   {
    "id": "20261226-5tdin2",
@@ -1878,7 +1915,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 974021,
    "ho": "edccabb8acaead75b5160d7c",
-   "hf": "42210d257928afbcc6b97e78"
+   "hf": "42210d257928afbcc6b97e78",
+   "c": "Bymuren"
   },
   {
    "id": "20261226-zfhkhi",
@@ -1891,7 +1929,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 822147,
    "ho": "e75e13bbca1cbea5db1428b0",
-   "hf": "d2f3f331056eb5dbbda11756"
+   "hf": "d2f3f331056eb5dbbda11756",
+   "c": "Bymuren"
   },
   {
    "id": "20261226-sfb26p",
@@ -1904,7 +1943,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 350982,
    "ho": "c05f4aa1c9397b70be5bf21c",
-   "hf": "51f445df65c2bc5f2f6b7a6a"
+   "hf": "51f445df65c2bc5f2f6b7a6a",
+   "c": "Bymuren"
   },
   {
    "id": "20261226-ssleke",
@@ -1918,7 +1958,8 @@
    "s": 234369,
    "ho": "fbdffbb54b47830f7afb5b9f",
    "hf": "82f5f02ea6bf34db82f33e3a",
-   "o": 1798309710000
+   "o": 1798309710000,
+   "c": "Bymuren"
   },
   {
    "id": "20261226-xwa0ll",
@@ -1932,7 +1973,8 @@
    "s": 469582,
    "ho": "4fc9f275260d564ae1fc3b88",
    "hf": "b158a36c2e36449cebc8978c",
-   "o": 1798310610000
+   "o": 1798310610000,
+   "c": "Bymuren"
   },
   {
    "id": "20261226-r3tdp8",
@@ -1945,7 +1987,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 678652,
    "ho": "397abbda06852e4bb8db6730",
-   "hf": "6add4c26a91a954b6150213d"
+   "hf": "6add4c26a91a954b6150213d",
+   "c": "Bymuren"
   },
   {
    "id": "20261226-efg1gi",
@@ -1958,7 +2001,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 487926,
    "ho": "689b308dbd6d929decd8cc80",
-   "hf": "c43f645a179b4649cc92d36d"
+   "hf": "c43f645a179b4649cc92d36d",
+   "c": "Klokketårnet"
   },
   {
    "id": "20261226-32w6de",
@@ -1971,7 +2015,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 941218,
    "ho": "fa7e01d981aa925723548234",
-   "hf": "85e1a26d04c9105e7082096b"
+   "hf": "85e1a26d04c9105e7082096b",
+   "c": "Muslimsk Kvarter"
   },
   {
    "id": "20261227-62dh32",
@@ -1984,7 +2029,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 1198494,
    "ho": "f3c714883b39ef480b661005",
-   "hf": "102890c7be1ee03020e2e7db"
+   "hf": "102890c7be1ee03020e2e7db",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-ifdoik",
@@ -1997,7 +2043,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 961166,
    "ho": "8dc86d6b0bbf1773c7eea89d",
-   "hf": "c7bf2447049306d12e762192"
+   "hf": "c7bf2447049306d12e762192",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-x4hggy",
@@ -2010,7 +2057,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 770483,
    "ho": "b8a3a1f8f854ed8948293fbb",
-   "hf": "2ff2ffabef3ebd85a82b45ba"
+   "hf": "2ff2ffabef3ebd85a82b45ba",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-h5o7iu",
@@ -2023,7 +2071,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 916097,
    "ho": "22b7562b9399097db0abd8bf",
-   "hf": "41e2b27e90799c051f450580"
+   "hf": "41e2b27e90799c051f450580",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-rak8ow",
@@ -2036,7 +2085,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 748688,
    "ho": "b2bd7e56d70a8c2bc966502e",
-   "hf": "6d840810fbb53870b431d759"
+   "hf": "6d840810fbb53870b431d759",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-w9vjm4",
@@ -2050,7 +2100,8 @@
    "s": 917839,
    "ho": "19570414f496aa9911c22561",
    "hf": "b97b81200b2a5b77cbc947d4",
-   "o": 1798366880000
+   "o": 1798366880000,
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-udhhyb",
@@ -2063,7 +2114,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 909584,
    "ho": "340742cb9a7fca5451f773c4",
-   "hf": "3cd4a73ac33cb659dfc73b23"
+   "hf": "3cd4a73ac33cb659dfc73b23",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-xvfp0d",
@@ -2077,7 +2129,8 @@
    "s": 801059,
    "ho": "25e9a342558e6e0a317bc0a8",
    "hf": "df6951ba14cf65a233f95fd2",
-   "o": 1798367020000
+   "o": 1798367020000,
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-p2i6mx",
@@ -2090,7 +2143,8 @@
    "a": "2026-12-27T17:26:57.637Z",
    "s": 708279,
    "ho": "2f36de9f8845f6a925403e08",
-   "hf": "9e5d09d8551fe9e3ebdb53e3"
+   "hf": "9e5d09d8551fe9e3ebdb53e3",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-57hivv",
@@ -2103,7 +2157,8 @@
    "a": "2026-12-27T18:00:04.532Z",
    "s": 780071,
    "ho": "34bc922ecb848587e7379d4f",
-   "hf": "8bbe963c41411408ad0db3f3"
+   "hf": "8bbe963c41411408ad0db3f3",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-ziya02",
@@ -2116,7 +2171,8 @@
    "a": "2026-12-27T18:00:04.532Z",
    "s": 1102361,
    "ho": "d3ec5ac8a16e378ee65f4398",
-   "hf": "eadb1f5dafd60292b140ff9b"
+   "hf": "eadb1f5dafd60292b140ff9b",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261227-3rahm7",
@@ -2129,7 +2185,8 @@
    "a": "2026-12-27T18:00:04.532Z",
    "s": 911384,
    "ho": "9d3e2e7a712d3ea86b0332d3",
-   "hf": "465c4e4116b3a3b02d3fc585"
+   "hf": "465c4e4116b3a3b02d3fc585",
+   "c": "Den Store Vildgåsepagode"
   },
   {
    "id": "20261226-0site4",
@@ -2145,7 +2202,8 @@
    "hf": "4faabeb4124e0ee34e1b030f",
    "v": 1,
    "dur": 8.2,
-   "cv": 1
+   "cv": 1,
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-n7a8g1",
@@ -2161,7 +2219,8 @@
    "hf": "569fee86c353d9ec6369d697",
    "v": 1,
    "dur": 15.7,
-   "cv": 1
+   "cv": 1,
+   "c": "Terrakottahæren"
   },
   {
    "id": "20261226-4dz71y",
@@ -2172,12 +2231,13 @@
    "h": 1920,
    "d": "2026-12-26T17:26",
    "a": "2026-12-27T18:03:27.741Z",
-   "s": 20916935,
+   "s": 10007689,
    "ho": "8994b02362840d77210960a8",
-   "hf": "a7eb91fbd96d43ae91f7dda6",
+   "hf": "ff45dbc25eef64de2398685f",
    "v": 1,
-   "dur": 19.7,
-   "cv": 1
+   "dur": 9.0,
+   "cv": 1,
+   "c": "Cykeltur på bymuren"
   },
   {
    "id": "20261226-tgu82r",
@@ -2193,7 +2253,8 @@
    "hf": "77d76f7111e4341db15122c9",
    "v": 1,
    "dur": 4.6,
-   "cv": 1
+   "cv": 1,
+   "c": "Cykeltur på bymuren"
   },
   {
    "id": "20261226-wd5i4p",
@@ -2209,7 +2270,8 @@
    "hf": "28df9971fbab3f2b93009c79",
    "v": 1,
    "dur": 8.6,
-   "cv": 1
+   "cv": 1,
+   "c": "Cykeltur på bymuren"
   },
   {
    "id": "20261227-z9zq2l",
@@ -2225,7 +2287,8 @@
    "hf": "28061e8fefec9d97a7f81492",
    "v": 1,
    "dur": 9.9,
-   "cv": 1
+   "cv": 1,
+   "c": "Den Store Vildgåsepagode"
   }
  ]
 }
