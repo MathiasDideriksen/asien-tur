@@ -999,7 +999,7 @@
    "s": 1096814,
    "ho": "44fc7fa1acf5c1ab9988ea07",
    "hf": "f97d169d32ab7befe5655ec1",
-   "c": "Suzhou-dagstur"
+   "c": "Suzhou-dagstur (Pingjiang Road)"
   },
   {
    "id": "20261225-3883no",
@@ -1013,7 +1013,7 @@
    "s": 1229070,
    "ho": "6bedee510b2c19af73cedf47",
    "hf": "556616ec0ce6b8f7fda32006",
-   "c": "Suzhou-dagstur"
+   "c": "Suzhou-dagstur (Pingjiang Road)"
   },
   {
    "id": "20261225-f8lr49",
@@ -1027,7 +1027,7 @@
    "s": 606258,
    "ho": "15dc5970c814ded6b9333421",
    "hf": "cf4ac6cfc5167bdf0fda9032",
-   "c": "Suzhou-dagstur"
+   "c": "Suzhou-dagstur (kanalerne om aftenen)"
   },
   {
    "id": "20261224-x1svyk",
@@ -1070,7 +1070,8 @@
    "a": "2026-12-26T17:31:48.599Z",
    "s": 607696,
    "ho": "f6f7e60ed76c7f0c31860bdc",
-   "hf": "17c4da1e2d65caaa5c8445df"
+   "hf": "17c4da1e2d65caaa5c8445df",
+   "c": "The Bund"
   },
   {
    "id": "20261224-c9shwa",
@@ -1086,7 +1087,8 @@
    "hf": "4f96b3958211a2c7f3cd1d99",
    "v": 1,
    "dur": 5.1,
-   "cv": 1
+   "cv": 1,
+   "c": "Yu-haven"
   },
   {
    "id": "20261225-439lli",
@@ -1102,7 +1104,8 @@
    "hf": "6645e80a4a4f4e94d805dd17",
    "v": 1,
    "dur": 7.7,
-   "cv": 1
+   "cv": 1,
+   "c": "Suzhou-dagstur (Suzhou Museum)"
   },
   {
    "id": "20261225-ydq8bj",
@@ -1118,7 +1121,8 @@
    "hf": "7760e42b3438027d6c227fe4",
    "v": 1,
    "dur": 6.0,
-   "cv": 1
+   "cv": 1,
+   "c": "Suzhou-dagstur (Pingjiang Road)"
   },
   {
    "id": "20261225-to4d1g",
@@ -1131,7 +1135,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1996748,
    "ho": "f4f66d2f13d4c3dd08523de8",
-   "hf": "2b1a99fafc68c9fd0154a642"
+   "hf": "2b1a99fafc68c9fd0154a642",
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-as7ut5",
@@ -1144,7 +1149,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1805315,
    "ho": "3f48279287f4abfcfc42ecf2",
-   "hf": "6d4d5376735a298dd9064c97"
+   "hf": "6d4d5376735a298dd9064c97",
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-fnin73",
@@ -1157,7 +1163,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1180627,
    "ho": "95701b3899e286f842b58051",
-   "hf": "d40045730d36e0bd3ff3af42"
+   "hf": "d40045730d36e0bd3ff3af42",
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-op6r06",
@@ -1171,7 +1178,8 @@
    "s": 1465675,
    "ho": "3671f345cdc88e784c1db560",
    "hf": "35c8176bd845f91340e8b6be",
-   "o": 1798197560000
+   "o": 1798197560000,
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-4xc8bd",
@@ -1184,7 +1192,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1242270,
    "ho": "bf9fe5f1af3eb634e694a03c",
-   "hf": "0f3568c608afe7e8df6d83ad"
+   "hf": "0f3568c608afe7e8df6d83ad",
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-kih9lo",
@@ -1198,7 +1207,8 @@
    "s": 1251304,
    "ho": "d6843539e946861680e95138",
    "hf": "f4bc37b0b5054ef81ca23c13",
-   "o": 1798197520000
+   "o": 1798197520000,
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-l8i1sy",
@@ -1211,7 +1221,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 840960,
    "ho": "099d0f82b0f11d9f369abe48",
-   "hf": "77b1ed364fafb43303ea70af"
+   "hf": "77b1ed364fafb43303ea70af",
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-i9rxvx",
@@ -1224,7 +1235,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1260405,
    "ho": "679d032845ccbf3777d7be3b",
-   "hf": "bd5e8813f6233d68d2601838"
+   "hf": "bd5e8813f6233d68d2601838",
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-k3ovcq",
@@ -1237,7 +1249,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1701213,
    "ho": "c2271b7b2528c535199c1871",
-   "hf": "e9b7c0cef8e57e91e02b4789"
+   "hf": "e9b7c0cef8e57e91e02b4789",
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-8sh6iz",
@@ -1250,7 +1263,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1932329,
    "ho": "d8612f1e69775827a04d0f9f",
-   "hf": "7164ee74cc38e6640d0644be"
+   "hf": "7164ee74cc38e6640d0644be",
+   "c": "Suzhou-dagstur (Humble Administrator's Garden)"
   },
   {
    "id": "20261225-63x7dl",
@@ -1263,7 +1277,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1201886,
    "ho": "76ab9a25d1b593397784e9bf",
-   "hf": "998169987dff2f9c4cd4d7d3"
+   "hf": "998169987dff2f9c4cd4d7d3",
+   "c": "Suzhou-dagstur (Suzhou Museum)"
   },
   {
    "id": "20261225-pf15ok",
@@ -1276,7 +1291,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 652006,
    "ho": "f2272f23cbc215fa14e6782d",
-   "hf": "56092e1250bc9d25d7331e03"
+   "hf": "56092e1250bc9d25d7331e03",
+   "c": "Suzhou-dagstur (Suzhou Museum)"
   },
   {
    "id": "20261225-g0revs",
@@ -1289,7 +1305,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 771012,
    "ho": "ac7e99f69e08f1ad4dc99c94",
-   "hf": "85612e7dcda998549bdf9b83"
+   "hf": "85612e7dcda998549bdf9b83",
+   "c": "Suzhou-dagstur (Suzhou Museum)"
   },
   {
    "id": "20261225-qar2eu",
@@ -1302,7 +1319,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 735004,
    "ho": "e8fbd3f61e7288e2380240b5",
-   "hf": "cea50e470b55d0a94103d4d5"
+   "hf": "cea50e470b55d0a94103d4d5",
+   "c": "Suzhou-dagstur (Suzhou Museum)"
   },
   {
    "id": "20261225-slses1",
@@ -1316,7 +1334,8 @@
    "s": 673348,
    "ho": "9e57902b8a9b005fe00b69f1",
    "hf": "51bac145d2c8b8fa39c4d304",
-   "o": 1798202100000
+   "o": 1798202100000,
+   "c": "Suzhou-dagstur (Suzhou Museum)"
   },
   {
    "id": "20261225-coifff",
@@ -1329,7 +1348,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1912022,
    "ho": "04c1d21202fef80e47b58171",
-   "hf": "14fdab9e319c73a2d12b8deb"
+   "hf": "14fdab9e319c73a2d12b8deb",
+   "c": "Suzhou-dagstur (den gamle by)"
   },
   {
    "id": "20261225-q35x3r",
@@ -1342,7 +1362,8 @@
    "a": "2026-12-27T01:03:00.780Z",
    "s": 1134795,
    "ho": "371b1e2d547632c835294c40",
-   "hf": "a8f142d2c28469b52a213f85"
+   "hf": "a8f142d2c28469b52a213f85",
+   "c": "Suzhou-dagstur (Pingjiang Road)"
   }
  ]
 }
