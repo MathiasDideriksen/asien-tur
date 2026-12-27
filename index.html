@@ -2118,7 +2118,11 @@ function showLightbox(){
   const img = $("#lbxImg"), vid = $("#lbxVid"), c = CITY[p.city];
   if (p.v) {
     img.hidden = true; img.removeAttribute("src");
-    if (vid.dataset.id !== p.id) { vid.pause(); vid.poster = thumbURL(p); vid.src = fullURL(p); vid.dataset.id = p.id; }
+    if (vid.dataset.id !== p.id) {
+      /* the small still shows until the first real frame has loaded; on a computer load the video right away, so it isn't a blurry 720 px picture on a big screen */
+      vid.pause(); vid.poster = thumbURL(p); vid.preload = window.matchMedia("(pointer:fine)").matches ? "auto" : "metadata";
+      vid.src = fullURL(p); vid.dataset.id = p.id;
+    }
     vid.hidden = false;
   } else {
     stopVid(); img.hidden = false;
@@ -2150,6 +2154,8 @@ function closeLightbox(fromPop){
 }
 function initLightbox(){
   initCapEdit();
+  const lv = $("#lbxVid");
+  lv.addEventListener("loadeddata", () => { if (lv.dataset.id) lv.removeAttribute("poster"); });
   $("#lbxX").addEventListener("click", () => closeLightbox());
   $("#lbxPrev").addEventListener("click", () => stepLightbox(-1));
   $("#lbxNext").addEventListener("click", () => stepLightbox(1));
@@ -2569,7 +2575,7 @@ async function doUpload(){
 }
 
 /* ---- new version of the page: GitHub Pages and browsers keep the old file for a while ---- */
-const BUILD = "20261227011610";
+const BUILD = "20261227115407";
 let verAt = 0;
 async function checkVersion(returning){
   if (BUILD === "dev" || Date.now() - verAt < 30000) return;

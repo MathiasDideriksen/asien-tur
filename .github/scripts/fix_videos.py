@@ -1,5 +1,5 @@
 """Make every video in photos.json play in all browsers: H.264, 8-bit, SDR, at most 1920 px and 30 fps,
-and keep the site small: a video above 1920 px or 10 Mbit/s is encoded again with a cap of 6 Mbit/s. Converted entries get "cv": 1
+and keep the site small: a video above 1920 px or 10 Mbit/s is encoded again with a cap of 8 Mbit/s. Converted entries get "cv": 1
 and are never converted twice.
 iPhones often record HEVC in 10-bit HDR (Dolby Vision/HLG), which Chrome, Firefox and Windows cannot show.
 Converted files keep their path and id; the thumbnail is made again from the new file.
@@ -27,14 +27,14 @@ def sha(path, n=24):
 
 def convert(src, dst, thumb, trc):
     if trc in ("arib-std-b67", "smpte2084"):   # HDR: tone-map to normal (SDR) colours
-        vf = (f"zscale=tin={trc}:pin=bt2020:min=bt2020nc:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,"
+        vf = (f"hqdn3d=1.5:1.5:4:4,zscale=tin={trc}:pin=bt2020:min=bt2020nc:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,"
               "tonemap=mobius:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p")
     else:
-        vf = "format=yuv420p"
+        vf = "hqdn3d=1.5:1.5:4:4,format=yuv420p"   # light denoise: phone video at night is grainy, and grain eats the bitrate
     vf += ",scale='if(gt(iw,ih),min(1920,iw),-2)':'if(gt(iw,ih),-2,min(1920,ih))'"
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src, "-map", "0:v:0", "-map", "0:a:0?",
-        "-vf", vf, "-fpsmax", "30", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "6M", "-bufsize", "12M", "-profile:v", "high",
-        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-map_metadata", "0", dst], check=True)
+        "-vf", vf, "-fpsmax", "30", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "8M", "-bufsize", "16M", "-profile:v", "high",
+        "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-map_metadata", "0", dst], check=True)
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", "0.5", "-i", dst, "-frames:v", "1",
         "-vf", "scale='if(gt(iw,ih),720,-2)':'if(gt(iw,ih),-2,720)'", "-q:v", "4", thumb], check=True)
 
