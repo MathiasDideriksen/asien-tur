@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-27T18:04:36.369Z",
+ "updated": "2026-12-27T18:13:25.951Z",
  "photos": [
   {
    "id": "20261219-v8ny43",
@@ -1916,7 +1916,8 @@
    "s": 974021,
    "ho": "edccabb8acaead75b5160d7c",
    "hf": "42210d257928afbcc6b97e78",
-   "c": "Bymuren"
+   "c": "Bymuren",
+   "o": 1798306200000
   },
   {
    "id": "20261226-zfhkhi",
@@ -1930,7 +1931,8 @@
    "s": 822147,
    "ho": "e75e13bbca1cbea5db1428b0",
    "hf": "d2f3f331056eb5dbbda11756",
-   "c": "Bymuren"
+   "c": "Bymuren",
+   "o": 1798306470000
   },
   {
    "id": "20261226-sfb26p",
@@ -2203,7 +2205,8 @@
    "v": 1,
    "dur": 8.2,
    "cv": 1,
-   "c": "Terrakottahæren"
+   "c": "Terrakottahæren",
+   "o": 1798286220000
   },
   {
    "id": "20261226-n7a8g1",
@@ -2235,7 +2238,7 @@
    "ho": "8994b02362840d77210960a8",
    "hf": "ff45dbc25eef64de2398685f",
    "v": 1,
-   "dur": 9.0,
+   "dur": 9,
    "cv": 1,
    "c": "Cykeltur på bymuren"
   },
