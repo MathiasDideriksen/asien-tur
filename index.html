@@ -496,6 +496,24 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
 .lbx-nav.prev{left:12px}.lbx-nav.next{right:12px}
 .lbx-cap{flex:0 0 auto;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));font-size:15px;text-align:center;min-height:20px}
 .lbx-cap .ix{opacity:.6;font-size:13px;margin-left:8px}
+.lbx-cap .capbtn{appearance:none;border:0;background:none;color:#a9cdff;font:inherit;font-size:13.5px;font-weight:600;margin-left:10px;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lbx-cap.editing{text-align:left;padding-top:12px;border-top:1px solid rgb(255 255 255 / .12);background:#07090d}
+.lbx-ed{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.lbx-ed .in{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:#fff;background:rgb(255 255 255 / .1);border:1px solid rgb(255 255 255 / .3);border-radius:12px;padding:10px 12px;outline:none}
+.lbx-ed .in:focus{border-color:#fff;background:rgb(255 255 255 / .14)}
+.lbx-chips{display:flex;flex-wrap:wrap;gap:6px}
+.lbx-chips:empty{display:none}
+.lbx-chips .chip{appearance:none;border:1px solid rgb(255 255 255 / .25);background:rgb(255 255 255 / .06);color:#fff;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbx-chips .chip:hover{background:rgb(255 255 255 / .16)}
+.lbx-ed label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;opacity:.92}
+.lbx-ed label input{margin:2px 0 0;width:16px;height:16px;flex:0 0 auto;accent-color:#fff}
+.lbx-edb{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.lbx-edst{flex:1;font-size:13px;opacity:.8}
+.lbx-btn.pri{background:#fff;color:#07090d;border-color:#fff}
+.lbx-btn[disabled]{opacity:.5;cursor:default}
+.upideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.upideas:empty{display:none}
+.upideas .mbtn{font-size:13px;padding:5px 11px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (pointer:coarse){.lbx-nav{display:none}}
 
 /* upload sheet + lock: modal sheets */
@@ -699,6 +717,7 @@ tr.total td{font-weight:650;border-top:1px solid var(--rule)}
     <div class="upgrid upf" id="upGrid"></div>
     <label class="lf upf"><span>By</span><select id="upCity"></select></label>
     <label class="lf upf"><span>Tekst til billederne (valgfri)</span><input id="upCap" maxlength="160" placeholder="Fx Muren ved Mutianyu" autocomplete="off"></label>
+    <div class="upideas upf" id="upIdeas"></div>
     <p class="upst" id="upSt" hidden></p>
     <div class="bar upbar" id="upBar" hidden><i></i></div>
     <div class="lockbtns"><button class="btn pri upf" type="submit" id="upGo" disabled>Upload</button><button class="btn" type="button" id="upCancel">Luk</button></div>
@@ -1547,7 +1566,10 @@ document.addEventListener("click", e => {
   if (j) { const el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ behavior: smooth(), block:"start" }); }
 });
 document.addEventListener("keydown", e => {
-  if (!$("#lbx").hidden) { if (e.key === "Escape") closeLightbox(); else if (e.key === "ArrowLeft") stepLightbox(-1); else if (e.key === "ArrowRight") stepLightbox(1); return; }
+  if (!$("#lbx").hidden) {
+    if (capEd) { if (e.key === "Escape") { e.preventDefault(); stopCapEdit(); } return; }  /* typing a caption */
+    if (e.key === "Escape") closeLightbox(); else if (e.key === "ArrowLeft") stepLightbox(-1); else if (e.key === "ArrowRight") stepLightbox(1); return;
+  }
   if (e.key !== "Escape") return;
   if (!$("#up").hidden) { closeUpload(); return; }
   if (!$("#lock").hidden) { closeLock(); return; }
@@ -1974,6 +1996,84 @@ function initOrder(){
   });
 }
 
+/* ---- captions: ideas from the city's earlier captions and the day's programme ---- */
+const TRAVEL_ACT = /^(Fly|Tog|Bus|Nattog|Ankomst|Taxi|Taxa|Grab|DiDi|Afhentning|Morgenbus|Aftenbus|Shuttle|Airport|Formiddagsfly|Check|Tidligt|Videre|Golden Bus|Kort morgentur|Lander|Metro|Rygsækken|Tilbage|Aflever|Bestil|Evt\.|Turistbus|Fri )/i;
+/* "Humble Administrator's Garden kl. 10 og Suzhou Museum ca. kl. 12.30 (reservér med pas)" -> two place names */
+const actIdeas = a => a.replace(/\([^)]*\)/g, "").replace(/\s*(ca\.\s*)?kl\.?\s*\d[\d.:]*(\s*[–-]\s*\d[\d.:]*)?/g, "").replace(/\s+/g, " ").trim().replace(/^(Solopgang|Solnedgang|Aften) ved |^Aftentur i hutongerne: /i, "")
+  .replace(/( om (morgenen|aftenen)| ved solnedgang| i (aften|dags)lys| oplyst om aftenen| tidligt|, også i aftenlys| langs kanalerne.*)$/i, "").replace(/\s+/g, " ").trim()
+  .split(/ og (?=[A-ZÆØÅ])(?!Nyonya)/).map(x => x.replace(/[,.;:]+$/, "").trim()).filter(x => x && x.length <= 48 && x.indexOf("→") < 0);
+function capIdeas(city, date){
+  const mine = PHOTOS.filter(p => p.city === city && p.c).sort((a, b) => okey(b) - okey(a));
+  const sameDay = date ? mine.filter(p => (p.d || "").slice(0, 10) === date).map(p => p.c) : [];
+  const day = date ? DAYS.find(x => x.date === date) : null;
+  const acts = day ? [].concat.apply([], day.acts.filter(a => !TRAVEL_ACT.test(a)).map(actIdeas)) : [];
+  const out = [];
+  [sameDay, acts, mine.map(p => p.c)].forEach(l => l.forEach(c => { if (out.length < 8 && c && !out.includes(c)) out.push(c); }));
+  return out;
+}
+const chipsHTML = (list, cls) => list.map(c => '<button type="button" class="' + cls + '" data-cap="' + esc(c) + '">' + esc(c) + '</button>').join("");
+
+/* edit the caption of the photo in the lightbox (owner only); optionally the same text on more photos at once */
+let capEd = null, capBusy = false;
+const sameCap = p => p.c ? PHOTOS.filter(x => x.city === p.city && x.c === p.c && x.id !== p.id) : [];
+const sameDayBare = p => p.d ? PHOTOS.filter(x => x.city === p.city && !x.c && x.id !== p.id && (x.d || "").slice(0, 10) === p.d.slice(0, 10)) : [];
+function capEdHTML(p){
+  const same = sameCap(p), bare = sameDayBare(p);
+  return '<form class="lbx-ed" id="lbxEdF" autocomplete="off">' +
+    '<input class="in" id="lbxEdIn" maxlength="160" value="' + esc(p.c || "") + '" placeholder="Hvad viser ' + (p.v ? "videoen" : "billedet") + '?" enterkeyhint="done" aria-label="Billedtekst">' +
+    '<div class="lbx-chips">' + chipsHTML(capIdeas(p.city, (p.d || "").slice(0, 10)), "chip") + '</div>' +
+    (same.length ? '<label><input type="checkbox" id="lbxEdAll" checked> Ret også ' + (same.length === 1 ? "det andet billede" : "de " + same.length + " andre billeder") + ' med teksten «' + esc(p.c) + '»</label>' : '') +
+    (bare.length ? '<label><input type="checkbox" id="lbxEdDay"> Brug også på ' + (bare.length === 1 ? "det andet billede" : "de " + bare.length + " andre billeder") + ' fra samme dag uden tekst</label>' : '') +
+    '<div class="lbx-edb"><span class="lbx-edst" id="lbxEdSt"></span><button type="button" class="lbx-btn" id="lbxEdX">Annullér</button><button type="submit" class="lbx-btn pri" id="lbxEdGo">Gem</button></div></form>';
+}
+function fitLbx(){
+  /* keep the editor above the phone's keyboard */
+  const vv = window.visualViewport, box = $("#lbx");
+  if (!vv || !capEd || box.hidden) { box.style.height = ""; box.style.top = ""; return; }
+  box.style.height = vv.height + "px"; box.style.top = vv.offsetTop + "px";
+}
+function startCapEdit(){
+  const p = lbList[lbIdx]; if (!p || !canUpload()) return;
+  capEd = p.id; showLightbox();
+  const inp = $("#lbxEdIn"); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+}
+function stopCapEdit(){ if (capBusy) return; capEd = null; fitLbx(); showLightbox(); }
+async function saveCap(){
+  const p = lbList[lbIdx]; if (!p || capBusy || capEd !== p.id) return;
+  const val = $("#lbxEdIn").value.trim().replace(/\s+/g, " ");
+  const ids = new Set([p.id]);
+  if ($("#lbxEdAll") && $("#lbxEdAll").checked) sameCap(p).forEach(x => ids.add(x.id));
+  if ($("#lbxEdDay") && $("#lbxEdDay").checked) sameDayBare(p).forEach(x => ids.add(x.id));
+  if (ids.size === 1 && val === (p.c || "")) { stopCapEdit(); return; }
+  capBusy = true;
+  $$("#lbxEdF input, #lbxEdF button").forEach(b => { b.disabled = true; });
+  $("#lbxEdSt").textContent = "Gemmer …";
+  try {
+    const man = await ghCommit([], m => { (m.photos || []).forEach(x => { if (ids.has(x.id)) { if (val) x.c = val; else delete x.c; } }); return m; },
+      (val ? "Billedtekst: " + val : "Fjern billedtekst") + (ids.size > 1 ? " (" + ids.size + " billeder)" : ""));
+    PHOTOS.forEach(x => { if (LOCALURL[x.id] && !man.photos.some(y => y.id === x.id) && !LOCALURL[x.id].gone) man.photos.push(x); });
+    PHOTOS = cleanPhotos(man.photos);
+    capBusy = false; capEd = null; fitLbx();
+    lbList = cityPhotos(p.city).sort(byTaken); lbIdx = Math.max(0, lbList.findIndex(x => x.id === p.id));
+    photosChanged(); showLightbox();
+  } catch(e) {
+    capBusy = false;
+    $$("#lbxEdF input, #lbxEdF button").forEach(b => { b.disabled = false; });
+    $("#lbxEdSt").textContent = ghErrText(e);
+  }
+}
+function initCapEdit(){
+  const cap = $("#lbxCap");
+  cap.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    if (b.id === "lbxEd") startCapEdit();
+    else if (b.id === "lbxEdX") stopCapEdit();
+    else if (b.dataset.cap != null) { const inp = $("#lbxEdIn"); inp.value = b.dataset.cap; inp.focus(); }
+  });
+  cap.addEventListener("submit", e => { e.preventDefault(); saveCap(); });
+  if (window.visualViewport) { visualViewport.addEventListener("resize", fitLbx); visualViewport.addEventListener("scroll", fitLbx); }
+}
+
 /* ---- lightbox ---- */
 let lbList = [], lbIdx = 0, delArm = false;
 const MONTHS_S = ["jan.","feb.","mar.","apr.","maj","jun.","jul.","aug.","sep.","okt.","nov.","dec."];
@@ -2009,7 +2109,11 @@ function showLightbox(){
   /* preload neighbours: full photos, but only the still frame of a video */
   [lbIdx - 1, lbIdx + 1].forEach(i => { const q = lbList[i]; if (q) { const pre = new Image(); pre.src = q.v ? thumbURL(q) : fullURL(q); } });
   $("#lbxMeta").innerHTML = '<b>' + esc(c.name) + '</b><span>' + esc(photoDate(p)) + '</span>';
-  $("#lbxCap").innerHTML = esc(p.c || "") + (lbList.length > 1 ? '<span class="ix">' + (lbIdx + 1) + ' / ' + lbList.length + '</span>' : '');
+  if (capEd && capEd !== p.id) { capEd = null; fitLbx(); }
+  const capEl = $("#lbxCap"), editing = capEd === p.id && canUpload();
+  capEl.classList.toggle("editing", editing);
+  capEl.innerHTML = editing ? capEdHTML(p) : esc(p.c || "") + (lbList.length > 1 ? '<span class="ix">' + (lbIdx + 1) + ' / ' + lbList.length + '</span>' : '') +
+    (canUpload() ? '<button type="button" class="capbtn" id="lbxEd">' + (p.c ? "Ret tekst" : "Skriv tekst") + '</button>' : '');
   $("#lbxDl").href = fullURL(p); $("#lbxDl").textContent = p.v ? "Hent video" : "Fuld størrelse";
   const del = $("#lbxDel"); del.hidden = !canUpload(); del.disabled = false; del.textContent = "Slet"; delArm = false;
   $("#lbxPrev").hidden = $("#lbxNext").hidden = lbList.length < 2;
@@ -2019,9 +2123,11 @@ function stepLightbox(n){ if (lbList.length < 2) return; lbIdx = (lbIdx + n + lb
 function closeLightbox(fromPop){
   const box = $("#lbx"); if (box.hidden) return;
   stopVid(); box.hidden = true; document.documentElement.style.overflow = ""; $("#lbxImg").removeAttribute("src");
+  if (!capBusy) capEd = null; fitLbx();
   if (!fromPop && history.state && history.state.lbx) history.back();
 }
 function initLightbox(){
+  initCapEdit();
   $("#lbxX").addEventListener("click", () => closeLightbox());
   $("#lbxPrev").addEventListener("click", () => stepLightbox(-1));
   $("#lbxNext").addEventListener("click", () => stepLightbox(1));
@@ -2034,7 +2140,7 @@ function initLightbox(){
     if (e.target.tagName === "VIDEO") { const r = e.target.getBoundingClientRect(); if (sy > r.bottom - 80) sx = null; }
   }, { passive: true });
   st.addEventListener("touchend", e => {
-    if (multi || sx == null || (window.visualViewport && window.visualViewport.scale > 1.05)) { sx = null; return; }
+    if (multi || sx == null || capEd || (window.visualViewport && window.visualViewport.scale > 1.05)) { sx = null; return; }
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) stepLightbox(dx < 0 ? 1 : -1);
     else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) closeLightbox();
@@ -2240,6 +2346,8 @@ function renderUpGrid(){
   const ok = upOK();
   $("#upGo").disabled = !ok.length || upBusy;
   $("#upGo").textContent = ok.length ? "Upload " + countTxt(ok, it => it.vid) : "Upload";
+  const first = ok[0], ideas = first ? capIdeas(upCityOf(first), (first.date || "").slice(0, 10)) : [];
+  $("#upIdeas").innerHTML = ideas.length && !upBusy ? chipsHTML(ideas, "mbtn") : "";
   const pk = $("#upPick"); pk.hidden = !upItems.length || upBusy;
   pk.textContent = upItems.length + " valgt. Tryk på et for at fjerne det, eller vælg flere.";
 }
@@ -2293,6 +2401,7 @@ function initUpload(){
   $("#upCancel").addEventListener("click", closeUpload);
   $("#up").addEventListener("click", e => { if (e.target.id === "up") closeUpload(); });
   $("#upCity").addEventListener("change", renderUpGrid);
+  $("#upIdeas").addEventListener("click", e => { const b = e.target.closest("[data-cap]"); if (b) { $("#upCap").value = b.dataset.cap; } });
   ["#upFiles", "#upVids"].forEach(sel => { const inp = $(sel); ["change", "input"].forEach(ev => inp.addEventListener(ev, () => takeFiles(inp))); });
   /* iPhones sometimes hand back the picked files without an event: look again when the page gets focus back */
   const recheck = () => setTimeout(() => { if (!$("#up").hidden) ["#upFiles", "#upVids"].forEach(sel => takeFiles($(sel))); }, 400);
@@ -2435,7 +2544,7 @@ async function doUpload(){
 }
 
 /* ---- new version of the page: GitHub Pages and browsers keep the old file for a while ---- */
-const BUILD = "20261227010727";
+const BUILD = "20261227011406";
 let verAt = 0;
 async function checkVersion(returning){
   if (BUILD === "dev" || Date.now() - verAt < 30000) return;
