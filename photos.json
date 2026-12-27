@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-27T11:41:38.000Z",
+ "updated": "2026-12-27T12:00:04.814Z",
  "photos": [
   {
    "id": "20261219-v8ny43",
@@ -1120,7 +1120,7 @@
    "ho": "66fa71beb78b07401f6bd8d9",
    "hf": "7760e42b3438027d6c227fe4",
    "v": 1,
-   "dur": 6.0,
+   "dur": 6,
    "cv": 1,
    "c": "Suzhou-dagstur (Pingjiang Road)"
   },
@@ -1381,6 +1381,71 @@
    "c": "The Bund",
    "hf": "f6e2998b368ce1e0887e40aa",
    "cv": 1
+  },
+  {
+   "id": "20261219-8m20co",
+   "city": "beijing",
+   "f": "photos/beijing/20261219-8m20co.jpg",
+   "t": "photos/beijing/20261219-8m20co-t.jpg",
+   "w": 1920,
+   "h": 2560,
+   "d": "2026-12-19T21:25",
+   "a": "2026-12-27T11:57:51.795Z",
+   "s": 819331,
+   "ho": "31b6748a6626532957edf40d",
+   "hf": "09fff26af5231bb291aa7309"
+  },
+  {
+   "id": "20261220-gqyg9s",
+   "city": "beijing",
+   "f": "photos/beijing/20261220-gqyg9s.jpg",
+   "t": "photos/beijing/20261220-gqyg9s-t.jpg",
+   "w": 1920,
+   "h": 2560,
+   "d": "2026-12-20T11:34",
+   "a": "2026-12-27T11:57:51.795Z",
+   "s": 591316,
+   "ho": "21376c79220ba3a167c7e94d",
+   "hf": "70470ffb0a8687356c88edad"
+  },
+  {
+   "id": "20261221-6gadx2",
+   "city": "beijing",
+   "f": "photos/beijing/20261221-6gadx2.jpg",
+   "t": "photos/beijing/20261221-6gadx2-t.jpg",
+   "w": 1920,
+   "h": 2560,
+   "d": "2026-12-21T09:22",
+   "a": "2026-12-27T11:57:51.795Z",
+   "s": 1639691,
+   "ho": "6d023305c39a7bf6bd7b13f4",
+   "hf": "e55b6a9f23fba476df33a273"
+  },
+  {
+   "id": "20261221-bji6tu",
+   "city": "beijing",
+   "f": "photos/beijing/20261221-bji6tu.jpg",
+   "t": "photos/beijing/20261221-bji6tu-t.jpg",
+   "w": 1920,
+   "h": 2560,
+   "d": "2026-12-21T09:23",
+   "a": "2026-12-27T11:57:51.795Z",
+   "s": 1142223,
+   "ho": "0b88284f83187be718a7e684",
+   "hf": "29e0b17585179592f27afc87"
+  },
+  {
+   "id": "20261221-eew5tj",
+   "city": "beijing",
+   "f": "photos/beijing/20261221-eew5tj.jpg",
+   "t": "photos/beijing/20261221-eew5tj-t.jpg",
+   "w": 1920,
+   "h": 2560,
+   "d": "2026-12-21T09:53",
+   "a": "2026-12-27T11:57:51.795Z",
+   "s": 846968,
+   "ho": "f749a8403de102c5d2a34404",
+   "hf": "c602d76fcff70c9c20b5637f"
   }
  ]
 }
