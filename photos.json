@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-27T01:08:38.648Z",
+ "updated": "2026-12-27T11:41:38.000Z",
  "photos": [
   {
    "id": "20261219-v8ny43",
@@ -1364,6 +1364,23 @@
    "ho": "371b1e2d547632c835294c40",
    "hf": "a8f142d2c28469b52a213f85",
    "c": "Suzhou-dagstur (Pingjiang Road)"
+  },
+  {
+   "id": "20261223-mom9tg",
+   "city": "shanghai",
+   "f": "photos/shanghai/20261223-mom9tg.mp4",
+   "t": "photos/shanghai/20261223-mom9tg-t.jpg",
+   "w": 1920,
+   "h": 1080,
+   "d": "2026-12-23T17:59",
+   "a": "2026-12-27T11:41:38.000Z",
+   "s": 38993321,
+   "ho": "51ad58b9f329f9979cbbcef3",
+   "v": 1,
+   "dur": 53.6,
+   "c": "The Bund",
+   "hf": "1b26e33bd0f8e6bd22299814",
+   "cv": 1
   }
  ]
 }
